@@ -5,14 +5,14 @@
 <title>FROSTBOUND — Winter Works</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
-:root{color-scheme:dark;--ice:#9cecff;--panel:rgba(10,24,39,.88);--line:rgba(190,231,255,.18)}
-*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#a8d7e9;font-family:'DM Sans',sans-serif;color:#effaff}canvas{display:block}
+:root{color-scheme:dark;--ice:#8feaff;--panel:rgba(13,42,63,.88);--line:rgba(210,244,255,.28)}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#9edcf0;font-family:'DM Sans',sans-serif;color:#f4fcff}canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none}
 .top{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.brand,.stats,.panel,.hint,.leveltag{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 12px 36px #07182755}
-.brand{padding:12px 17px;border-radius:16px}.brand b{font:700 21px 'Space Grotesk';letter-spacing:3px}.brand small{display:block;color:#9ec8dc;font-size:10px;letter-spacing:2px;margin-top:2px}
-.stats{display:flex;gap:20px;padding:12px 18px;border-radius:16px;font-weight:700}.stat small{display:block;color:#94b8ca;font-size:10px;text-transform:uppercase;letter-spacing:1px}.stat span{font-size:18px}
-.panel{position:absolute;right:20px;top:100px;width:260px;border-radius:18px;padding:16px;pointer-events:auto}.panel h3{font:700 15px 'Space Grotesk';margin:0 0 12px;letter-spacing:1px}.panel p{font-size:12px;color:#a9c5d5;line-height:1.5;margin:0 0 12px}
+.brand,.stats,.panel,.hint,.leveltag{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(16px);box-shadow:0 14px 38px #06304c44}
+.brand{padding:13px 18px;border-radius:18px}.brand b{font:700 21px 'Space Grotesk';letter-spacing:3px}.brand small{display:block;color:#a8dff0;font-size:10px;letter-spacing:2px;margin-top:3px}
+.stats{display:flex;gap:22px;padding:13px 19px;border-radius:18px;font-weight:700}.stat small{display:block;color:#b2d6e5;font-size:10px;text-transform:uppercase;letter-spacing:1px}.stat span{font-size:19px}
+.panel{position:absolute;right:20px;top:100px;width:270px;border-radius:20px;padding:17px;pointer-events:auto}.panel h3{font:700 15px 'Space Grotesk';margin:0 0 12px;letter-spacing:1px}.panel p{font-size:12px;color:#c0dce8;line-height:1.55;margin:0 0 12px}
 button{width:100%;padding:10px 12px;margin:5px 0;border:1px solid #8edcf344;border-radius:11px;background:#19384d;color:#eafaff;font:600 12px 'DM Sans';cursor:pointer;text-align:left;transition:.15s}
 button:hover{background:#24536c;border-color:#9cecff}button:disabled{opacity:.38;cursor:not-allowed}
 button span{float:right;color:#9cecff}
@@ -39,28 +39,58 @@ button span{float:right;color:#9cecff}
  <button id="belt">Install conveyor belt <span>$140</span></button>
  <button id="next" disabled>Unlock Snowy Forest <span>$250</span></button>
  </div>
- <div id="help">W A S D — Move · Mouse — Look around<br>SHIFT — Run · E — Interact · ESC — Release mouse</div>
- <div id="hint"><b>WASD</b> to move · Walk to the river and press <b>E</b> to fish</div>
+ <div id="help">W A S D — Move around<br>SHIFT — Run · E — Interact</div>
+ <div id="hint"><b>WASD</b> move · Walk to the fishing pier and press <b>E</b></div>
  <div id="toast"></div><div id="level">❄ FROZEN RIVER <div id="progress"><div id="bar"></div></div></div>
  <div id="cross"></div>
 </div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xa9d7e9);scene.fog=new THREE.Fog(0xa9d7e9,32,105);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe4f7ff,0x536c75,2));
-const sun=new THREE.DirectionalLight(0xfff1d5,2.4);sun.position.set(-18,28,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-38;sun.shadow.camera.right=38;sun.shadow.camera.top=38;sun.shadow.camera.bottom=-38;scene.add(sun);
+const VIEW_SIZE=36;
+const camera=new THREE.OrthographicCamera(-VIEW_SIZE*innerWidth/innerHeight/2,VIEW_SIZE*innerWidth/innerHeight/2,VIEW_SIZE/2,-VIEW_SIZE/2,.1,220);
+camera.position.set(24,31,30);camera.lookAt(0,0,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe8f8ff,0x718d9d,2.35));
+const sun=new THREE.DirectionalLight(0xfff4dc,3.1);sun.position.set(-16,30,18);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;sun.shadow.bias=-.00025;scene.add(sun);
+const fillLight=new THREE.DirectionalLight(0x8acfff,.85);fillLight.position.set(20,14,-18);scene.add(fillLight);
 const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const snow=mat(0xeaf5f5),snowShade=mat(0xcbdfe5),ice=mat(0x65b9d4,.28),iceLight=mat(0xa4e8f4,.25),wood=mat(0x805d45),darkWood=mat(0x493b36),green=mat(0x315e58),pine2=mat(0x477b70),stone=mat(0x80949b),metal=mat(0x637e8c,.45),gold=mat(0xf5c86b),skin=mat(0xe7b58d),coat=mat(0x2e6e91),black=mat(0x243746);
+const snow=mat(0xf4fbff),snowShade=mat(0xc9e7f2),ice=new THREE.MeshPhysicalMaterial({color:0x079be8,roughness:.2,metalness:.12,clearcoat:1,clearcoatRoughness:.12,transparent:true,opacity:.86}),iceLight=mat(0xc8f5ff,.18),wood=mat(0xb87946),darkWood=mat(0x704329),green=mat(0x315e58),pine2=mat(0x477b70),stone=mat(0x8aabb7),metal=mat(0x7899a7,.38),gold=mat(0xffcf62),skin=mat(0xf0bf9a),coat=mat(0x287eb1),black=mat(0x263746);
+const plank=mat(0xc98d55),plankLight=mat(0xe4ae71),ropeMat=mat(0x5c493b),coral=mat(0xff765c);
 function box(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function cone(parent,x,y,z,r,h,m,n=6){const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,n),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),snow);ground.rotation.x=-Math.PI/2;ground.position.y=-.18;ground.receiveShadow=true;scene.add(ground);
-// frozen stream
-const river=new THREE.Mesh(new THREE.BoxGeometry(9,.12,70),ice);river.position.set(-9,-.04,0);river.receiveShadow=true;scene.add(river);
-for(let i=0;i<22;i++){let x=-12+Math.random()*6,z=-32+i*3+Math.random()*2;let shard=new THREE.Mesh(new THREE.ConeGeometry(.18,.08,5),iceLight);shard.rotation.x=Math.PI/2;shard.position.set(x,.045,z);scene.add(shard)}
-// banks and stepping stones
-for(let i=0;i<18;i++){const z=-33+i*4;box(scene,-14.1,.05,z,1.4,.25,3.5,snowShade);box(scene,-3.9,.05,z,1.3,.25,3.5,snowShade)}
+// Bright blue fishing lagoon with layered banks and soft water highlights.
+const riverBed=box(scene,-10.5,-.38,0,16.2,.55,70,mat(0x176e9b));
+const river=new THREE.Mesh(new THREE.BoxGeometry(15.7,.12,69),ice);river.position.set(-10.5,-.06,0);river.receiveShadow=true;scene.add(river);
+const waterGlintMat=new THREE.MeshBasicMaterial({color:0xb9f3ff,transparent:true,opacity:.24});
+for(let i=0;i<38;i++){
+  const glint=new THREE.Mesh(new THREE.PlaneGeometry(.45+Math.random()*1.1,.055+Math.random()*.05),waterGlintMat);
+  glint.rotation.x=-Math.PI/2;glint.rotation.z=(Math.random()-.5)*.35;
+  glint.position.set(-17+Math.random()*13,.012,-32+Math.random()*64);scene.add(glint);
+}
+for(let i=0;i<18;i++){
+  const z=-33+i*3.8;
+  box(scene,-19.1,.02,z,1.15,.3,3.45,snowShade);
+  box(scene,-2.45,.02,z,1.05,.28,3.45,snowShade);
+}
+// Long timber fishing pier along the lagoon edge.
+box(scene,-.7,-.105,0,4.35,.32,69,darkWood);
+for(let i=0;i<42;i++)box(scene,-.7,.075,-33+i*1.6,4.18,.13,1.48,i%3===0?plankLight:plank);
+for(const x of [-2.75,1.35]){
+  for(let z=-32;z<=32;z+=5){
+    const post=box(scene,x,.63,z,.22,1.2,.22,wood);
+    const cap=new THREE.Mesh(new THREE.SphereGeometry(.15,8,6),plankLight);cap.position.set(x,1.28,z);scene.add(cap);
+  }
+}
+for(let i=0;i<26;i++){
+  const stoneMesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.4+Math.random()*.55,0),stone);
+  stoneMesh.position.set(3+Math.random()*12,.08,-32+Math.random()*64);stoneMesh.scale.y=.55;stoneMesh.castShadow=true;scene.add(stoneMesh);
+}
 // pine trees
 function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);let trunk=box(g,0,.75,0,.42,1.5,.42,wood);for(let j=0;j<3;j++)cone(g,0,1.7+j*.72,0,1.15-j*.2,2.1,pine2,j===0?6:5);g.scale.setScalar(s);return g}
 for(let i=0;i<55;i++){let x,z;if(i<28){x=(Math.random()<.5?-1:1)*(17+Math.random()*24);z=-35+Math.random()*72}else{x=12+Math.random()*32;z=-34+Math.random()*68}tree(x,z,.7+Math.random()*.65)}
@@ -76,17 +106,59 @@ const sign=box(stall,0,3.1,-2.55,3.5,.65,.15,metal);
 function station(x,z,color,label){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.5,0,1.8,1,1.5,darkWood);box(g,0,1.05,0,1.65,.16,1.35,color);box(g,0,1.35,0,1.1,.45,1,metal);box(g,0,1.62,0,.7,.1,.7,gold);return g}
 const cooker=station(1,5,mat(0xd36c50),'COOKER');const cutter=station(7,5,mat(0x6e9eaa),'CUTTER');
 const counter=box(scene,4,.7,-3.1,3.8,1.4,1.1,wood);const plate=box(scene,4,1.45,-3.1,1.3,.12,.85,iceLight);
-// fishing dock
-for(let i=0;i<5;i++)box(scene,-4,.18,-5+i*1.05,2.5,.32,.9,wood);
-box(scene,-4,.42,-2.6,2.5,.16,.25,darkWood);
+// Decorative fishing rods along the pier, with taut lines and bright bobbers.
+const rods=[];
+for(let i=0;i<5;i++){
+  const z=-13+i*6.2;
+  const holder=box(scene,-2.45,.33,z,.38,.42,.38,darkWood);
+  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.045,.095,3.35,9),mat(0xf29a42,.42));
+  rod.position.set(-3.65,1.42,z-.48);rod.rotation.z=.82;rod.castShadow=true;scene.add(rod);
+  const tip=new THREE.Vector3(-4.95,2.72,z-1.35);
+  const bob=new THREE.Vector3(-7.1,.035,z+1.05);
+  const lineGeom=new THREE.BufferGeometry().setFromPoints([tip,bob]);
+  scene.add(new THREE.Line(lineGeom,new THREE.LineBasicMaterial({color:0xe8fbff,transparent:true,opacity:.9})));
+  const float=new THREE.Mesh(new THREE.SphereGeometry(.22,12,8),coral);float.position.copy(bob);float.castShadow=true;scene.add(float);
+  const floatTop=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),mat(0xfff6dc));floatTop.position.set(bob.x,bob.y+.17,bob.z);scene.add(floatTop);
+  rods.push({rod,float,baseZ:z});
+}
+// Fish models swim through the clear lagoon.
+function makeFish(x,z,scale=1,tint=0xd9f5ff){
+  const group=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.72,16,12),mat(tint,.34));
+  body.scale.set(1.22,.52,.58);body.castShadow=true;group.add(body);
+  const belly=new THREE.Mesh(new THREE.SphereGeometry(.49,12,8),mat(0xffffff,.42));
+  belly.scale.set(1.05,.38,.53);belly.position.set(.06,-.16,0);group.add(belly);
+  const tail=new THREE.Mesh(new THREE.ConeGeometry(.36,.72,4),mat(0x3d84af,.36));
+  tail.rotation.z=-Math.PI/2;tail.position.x=-.94;tail.scale.set(1,.8,.6);group.add(tail);
+  const fin=new THREE.Mesh(new THREE.ConeGeometry(.2,.52,4),mat(0x72bfe0,.4));
+  fin.rotation.z=Math.PI/2;fin.position.set(-.05,.35,0);group.add(fin);
+  const eyeMat=new THREE.MeshStandardMaterial({color:0x102d46,roughness:.25});
+  for(const side of [-1,1]){
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),eyeMat);
+    eye.position.set(.52,.12,side*.27);group.add(eye);
+  }
+  group.position.set(x,-.02,z);group.scale.setScalar(scale);scene.add(group);
+  return group;
+}
+const lagoonFish=[
+  makeFish(-11,-18,1.05,0x9fe4f5),makeFish(-14,-8,.78,0x83c9e9),
+  makeFish(-8,2,1.15,0xc7edff),makeFish(-13,13,.92,0x9bc9e8),
+  makeFish(-9,23,.72,0x83c9e9),makeFish(-16,27,.85,0xb9eaff)
+];
 // Character
 const player=new THREE.Group();scene.add(player);
-const body=box(player,0,1.15,0,.75,1.05,.42,coat);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,8,6),skin);head.position.y=1.95;head.castShadow=true;player.add(head);
-const hat= new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.22,7),mat(0xe9f4f5));hat.position.y=2.23;player.add(hat);
-const leg1=box(player,-.2,.42,0,.27,.75,.3,black),leg2=box(player,.2,.42,0,.27,.75,.3,black);
-const arm1=box(player,-.53,1.2,0,.22,.8,.24,coat),arm2=box(player,.53,1.2,0,.22,.8,.24,coat);
+const body=box(player,0,1.15,0,.78,1.12,.48,coat);
+const jacketFront=box(player,0,1.19,.245,.48,.72,.035,mat(0x195c89));
+const head=new THREE.Mesh(new THREE.SphereGeometry(.37,12,10),skin);head.position.y=2.02;head.castShadow=true;player.add(head);
+const hat=new THREE.Mesh(new THREE.CylinderGeometry(.37,.4,.28,9),mat(0xf8fbff));hat.position.y=2.31;hat.castShadow=true;player.add(hat);
+const pom=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat(0xff795f));pom.position.y=2.5;player.add(pom);
+const scarf=box(player,0,1.72,.06,.86,.2,.55,coral);scarf.rotation.z=-.08;
+const backpack=box(player,0,1.25,-.29,.55,.65,.28,wood);
+const leg1=box(player,-.22,.42,0,.3,.78,.34,black),leg2=box(player,.22,.42,0,.3,.78,.34,black);
+const boot1=box(player,-.22,.13,.11,.34,.23,.48,darkWood),boot2=box(player,.22,.13,.11,.34,.23,.48,darkWood);
+const arm1=box(player,-.55,1.22,0,.25,.82,.27,coat),arm2=box(player,.55,1.22,0,.25,.82,.27,coat);
 player.position.set(-1,0,12);
-let yaw=0,pitch=.22,keys={},locked=false,fish=0,cash=0,orders=0,raw=0,cooked=0,cut=0,rodLevel=0,cookLevel=0,cutLevel=0,cookHire=false,cutHire=false,beltOn=false,chapter=1,progress=0,doing=null,workTimer=0,customer=null;
+let keys={},fish=0,cash=0,orders=0,raw=0,cooked=0,cut=0,rodLevel=0,cookLevel=0,cutLevel=0,cookHire=false,cutHire=false,beltOn=false,chapter=1,progress=0,doing=null,workTimer=0,customer=null;
 const ui={cash:document.querySelector('#cash'),fish:document.querySelector('#fish'),orders:document.querySelector('#orders'),hint:document.querySelector('#hint'),toast:document.querySelector('#toast'),objective:document.querySelector('#objective'),bar:document.querySelector('#bar')};
 function update(){ui.cash.textContent='$'+cash;ui.fish.textContent=fish;ui.orders.textContent=orders;document.querySelector('#rod').disabled=cash<35||rodLevel>0;document.querySelector('#rod').innerHTML='Better fishing rod <span>$35</span>';document.querySelector('#cook').disabled=cash<45||cookLevel>0;document.querySelector('#cutter').disabled=cash<55||cutLevel>0;document.querySelector('#cookWorker').disabled=cash<90||cookHire;document.querySelector('#cutWorker').disabled=cash<110||cutHire;document.querySelector('#belt').disabled=cash<140||beltOn;document.querySelector('#next').disabled=cash<250||chapter>1;document.querySelector('#next').innerHTML=chapter===1?'Unlock Snowy Forest <span>$250</span>':'More regions coming soon';ui.objective.textContent=chapter===1?'Catch fish at the river, prepare it at the cooker and cutter, then serve customers.':'Snowy Forest unlocked! More businesses are coming soon.'}
 function toast(t){ui.toast.textContent=t;ui.toast.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>ui.toast.style.opacity=0,2200)}
@@ -96,10 +168,9 @@ const dockTarget=new THREE.Object3D();dockTarget.position.set(-4,0,-2.6);scene.a
 function startWork(type){if(doing)return;doing=type;workTimer=0;toast(type==='fish'?'Casting your fishing rod…':type==='cook'?'Preparing fish…':type==='cut'?'Chopping the fish…':'Serving customer…')}
 function finishWork(){if(doing==='fish'){fish++;raw++;toast('You caught a fish! Take it to the cooker.')}if(doing==='cook'){raw--;fish--;cooked++;toast('Fish cooked. Move it to the cutter.')}if(doing==='cut'){cooked--;cut++;toast('Fish portion ready! Bring it to the counter.')}if(doing==='serve'){cut--;cash+=25;orders++;toast('Order delivered! +$25')}doing=null;workTimer=0;update()}
 function interact(){let n=nearest();if(!n){toast('Walk closer to a station first.');return}if(n==='fishing spot'){if(fish>=3){toast('Carry your fish to the cooker first.');return}startWork('fish')}else if(n==='cooker'){if(raw>0)startWork('cook');else toast('You need a raw fish first.')}else if(n==='cutter'){if(cooked>0)startWork('cut');else toast('Cook the fish before cutting it.')}else{if(cut>0)startWork('serve');else toast('No prepared food to sell yet.')}}
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&!e.repeat)interact()});addEventListener('keyup',e=>keys[e.code]=false);
-renderer.domElement.addEventListener('click',()=>{if(!locked)renderer.domElement.requestPointerLock()});
-document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
-document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0024;pitch=Math.max(-.05,Math.min(.8,pitch+e.movementY*.0018))}});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&!e.repeat)interact()});
+addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('blur',()=>keys={});
 function buy(id,cost,fn){if(cash<cost)return toast('Not enough money yet!');cash-=cost;fn();update();toast('Upgrade purchased!')}
 document.querySelector('#rod').onclick=()=>buy('rod',35,()=>rodLevel=1);
 document.querySelector('#cook').onclick=()=>buy('cook',45,()=>cookLevel=1);
@@ -113,14 +184,40 @@ customer=customerModel();
 let clock=new THREE.Clock();
 function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);
 let forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0),speed=keys.ShiftLeft?8:5;
-const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
-player.position.addScaledVector(dir,forward*speed*dt);player.position.addScaledVector(right,side*speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-22,22);player.position.z=THREE.MathUtils.clamp(player.position.z,-34,34);
-if(forward||side){player.rotation.y=yaw+Math.PI;let swing=Math.sin(clock.elapsedTime*12)*.35;leg1.rotation.x=swing;leg2.rotation.x=-swing;arm1.rotation.x=-swing*.7;arm2.rotation.x=swing*.7}else{leg1.rotation.x=leg2.rotation.x=arm1.rotation.x=arm2.rotation.x=0}
+const dir=new THREE.Vector3(-.65,0,-.76),right=new THREE.Vector3(.76,0,-.65);
+const move=new THREE.Vector3().addScaledVector(dir,forward).addScaledVector(right,side);
+if(move.lengthSq()>0){
+  move.normalize();player.position.addScaledVector(move,speed*dt);
+  player.rotation.y=Math.atan2(move.x,move.z)+Math.PI;
+  const swing=Math.sin(clock.elapsedTime*12)*.36;
+  leg1.rotation.x=swing;leg2.rotation.x=-swing;arm1.rotation.x=-swing*.7;arm2.rotation.x=swing*.7;
+}else{leg1.rotation.x=leg2.rotation.x=arm1.rotation.x=arm2.rotation.x=0}
+player.position.x=THREE.MathUtils.clamp(player.position.x,-21,18);
+player.position.z=THREE.MathUtils.clamp(player.position.z,-33,33);
 if(doing){workTimer+=dt;let duration=doing==='fish'?5:doing==='cook'?Math.max(2.5,6-cookLevel*2):doing==='cut'?Math.max(2,5-cutLevel*2):1.2;if((doing==='cook'&&cookHire)||(doing==='cut'&&cutHire))duration=.1;ui.bar.style.width=Math.min(100,workTimer/duration*100)+'%';if(workTimer>=duration)finishWork()}else ui.bar.style.width='0%';
 if(cookHire&&raw>0&&!doing){raw--;cooked++;}if(cutHire&&cooked>0&&!doing){cooked--;cut++}if(beltOn&&cut>0&&!doing){cut--;cash+=25;orders++;update()}
-let n=nearest();if(doing)ui.hint.innerHTML='<b>'+doing.toUpperCase()+'</b> · Stay nearby while the job finishes';else if(n)ui.hint.innerHTML='Press <b>E</b> to use '+n;else ui.hint.innerHTML='<b>WASD</b> move · Walk to the river to fish';
-const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*-7,4+pitch*3,player.position.z+Math.cos(yaw)*-7);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,1.2,player.position.z);
-customer.position.z=-8+Math.sin(clock.elapsedTime*.7)*.5;renderer.render(scene,camera)}
+let n=nearest();
+if(doing)ui.hint.innerHTML='<b>'+doing.toUpperCase()+'</b> · Working…';
+else if(n)ui.hint.innerHTML='Press <b>E</b> to use '+n;
+else ui.hint.innerHTML='<b>WASD</b> move · <b>E</b> interact · <b>SHIFT</b> run';
+// Keep the player in the lower-middle of the screen, like an isometric tycoon game.
+const focus=new THREE.Vector3(player.position.x+2.2,0,player.position.z-2.3);
+const desired=focus.clone().add(new THREE.Vector3(23,30,29));
+camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(focus);
+// Animate the swimming fish, subtle bobber movement, and drifting surface glints.
+lagoonFish.forEach((f,i)=>{
+  f.position.z+=Math.sin(clock.elapsedTime*.48+i*1.7)*.002;
+  f.position.x+=Math.sin(clock.elapsedTime*.7+i*2.1)*.0015;
+  f.rotation.y=Math.sin(clock.elapsedTime*.55+i)*.08;
+});
+rods.forEach((r,i)=>{r.float.position.y=.035+Math.sin(clock.elapsedTime*2.2+i)*.055;});
+customer.position.z=-8+Math.sin(clock.elapsedTime*.7)*.5;
+renderer.render(scene,camera)}
 update();loop();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+addEventListener('resize',()=>{
+  const aspect=innerWidth/innerHeight;
+  camera.left=-VIEW_SIZE*aspect/2;camera.right=VIEW_SIZE*aspect/2;
+  camera.top=VIEW_SIZE/2;camera.bottom=-VIEW_SIZE/2;
+  camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+});
 </script></body></html>
