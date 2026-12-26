@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="frostbound-build" content="2026.12.26.15">
+<meta name="frostbound-build" content="2026.12.26.16">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -102,11 +102,38 @@ button:hover{background:linear-gradient(135deg,#22a8c0,#176d98)}
 .worker-card .worker-close{width:30px;height:30px;margin:0;padding:0;border-radius:50%;text-align:center;background:#e5f3f8;color:#155476;font-size:22px;box-shadow:none}
 .worker-card button:disabled{opacity:.55}
 @media(max-width:700px){.worker-card{right:12px;bottom:88px;width:min(280px,calc(100vw - 24px))}.size-upgrade-button{min-width:170px;padding:10px 12px;font-size:10px}}
+
+/* FROSTBOUND 2026 visual overhaul: cinematic winter atmosphere and premium tycoon HUD */
+body{background:#8abbd4}
+body>canvas{filter:saturate(1.12) contrast(1.035)}
+#hud:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 44%,rgba(12,44,73,.10) 100%),linear-gradient(180deg,rgba(7,35,62,.10),transparent 24%,transparent 78%,rgba(6,34,57,.14));z-index:0}
+.brand,.stats,#level,#hint{border:1px solid rgba(255,255,255,.78);box-shadow:0 15px 40px rgba(7,48,77,.20),inset 0 1px 0 rgba(255,255,255,.95);backdrop-filter:blur(22px) saturate(1.2)}
+.brand{border-radius:17px;padding:14px 19px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(218,244,252,.92));box-shadow:0 9px 0 rgba(40,105,130,.08),0 18px 40px rgba(8,49,73,.19)}
+.brand b{font-size:23px;letter-spacing:3.8px;color:#0b496c;text-shadow:0 2px 0 #fff,0 0 22px rgba(66,193,226,.2)}
+.brand small{font-size:9px;letter-spacing:2.2px;color:#4d7c92}
+.stats{gap:7px;padding:8px;border-radius:17px;background:linear-gradient(145deg,rgba(251,255,255,.97),rgba(213,240,249,.92))}
+.stat{min-width:64px;padding:5px 10px;border-radius:11px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(228,246,251,.72));box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(20,76,102,.08)}
+.stat small{font-size:9px;letter-spacing:1.25px;color:#578198}.stat span{font:800 18px "Space Grotesk";color:#075b85}
+#orderPanel{border:1px solid rgba(223,249,255,.6);background:linear-gradient(145deg,rgba(8,42,66,.94),rgba(14,85,113,.91));box-shadow:0 18px 42px rgba(0,30,54,.25),inset 0 1px 0 rgba(255,255,255,.12);border-radius:17px}
+#objective{border:1px solid rgba(255,255,255,.65);background:linear-gradient(145deg,rgba(247,253,255,.96),rgba(213,239,248,.94));box-shadow:0 12px 30px rgba(6,44,69,.16);color:#15445c;font-weight:700}
+#hint{background:linear-gradient(145deg,rgba(250,254,255,.96),rgba(217,243,251,.94));border-color:rgba(255,255,255,.9);box-shadow:0 9px 30px rgba(4,43,68,.2);color:#15445c}
+#hint b{color:#0780ac}
+#level{background:linear-gradient(145deg,rgba(248,253,255,.97),rgba(210,238,248,.93));border-radius:13px}
+#progress{height:7px;border:1px solid rgba(29,101,132,.13);background:#c6e1eb}#bar{background:linear-gradient(90deg,#69d9e9,#1686bd,#1262a2);box-shadow:0 0 12px rgba(46,185,220,.6)}
+#help{background:rgba(8,43,66,.78);border:1px solid rgba(222,249,255,.38);box-shadow:0 8px 26px rgba(0,31,51,.18);backdrop-filter:blur(14px);border-radius:12px}
+#toast{border-radius:14px;box-shadow:0 12px 34px rgba(4,42,64,.22),inset 0 1px 0 #fff;font-weight:800}
+button{border:1px solid rgba(193,237,250,.34);box-shadow:0 5px 0 rgba(5,50,75,.16),0 9px 22px rgba(10,70,100,.18),inset 0 1px 0 rgba(255,255,255,.14);letter-spacing:.1px}
+button:hover{filter:brightness(1.12);box-shadow:0 6px 0 rgba(5,50,75,.13),0 12px 26px rgba(10,70,100,.24),inset 0 1px 0 rgba(255,255,255,.24)}
+.worker-card{border:1px solid rgba(255,255,255,.95);box-shadow:0 22px 65px rgba(4,38,60,.38),inset 0 1px 0 #fff;max-height:68vh;overflow:auto}
+.size-upgrade-button{box-shadow:0 5px 0 #064c80,0 10px 25px rgba(3,60,106,.32),inset 0 1px 0 rgba(255,255,255,.35)}
+@keyframes frostPulse{0%,100%{box-shadow:0 0 0 rgba(67,190,227,0)}50%{box-shadow:0 0 22px rgba(67,190,227,.18)}}
+.brand{animation:frostPulse 6s ease-in-out infinite}
+@media(max-width:760px){.stat{min-width:0;padding:4px 6px}.stats{background:rgba(242,251,255,.94)}.stat span{font-size:12px}.brand b{letter-spacing:2.2px}}
 </style>
 </head>
 <body>
 <div id="hud">
- <div class="top"><div class="brand"><b>FROSTBOUND</b><small>WINTER WORKS · CHAPTER 01 · BUILD 2026.12.26.12</small></div><div class="stats">
+ <div class="top"><div class="brand"><b>FROSTBOUND</b><small>WINTER WORKS · CHAPTER 01 · BUILD 2026.12.26.16</small></div><div class="stats">
   <div class="stat"><small>Cash</small><span id="cash">$0</span></div><div class="stat"><small>Fish</small><span id="fish">0</span></div><div class="stat"><small>Orders</small><span id="orders">0</span></div><div class="stat"><small>Stock</small><span id="stock">0 / 0 / 0</span></div>
  </div></div>
  <div id="objective" class="objective-chip">Catch fish, prepare each order, then serve your customers.</div><div id="orderPanel"><div class="order-head"><span>NEXT CUSTOMER</span><span id="queueCount">3 IN LINE</span></div><strong id="orderText">1 × Fish meal</strong><small id="stockText">Raw 0 · Cooked 0 · Ready 0</small></div>
@@ -133,19 +160,39 @@ function showGameError(message){
 }
 window.addEventListener('error',event=>showGameError(event.message||'Unknown script error'));
 window.addEventListener('unhandledrejection',event=>showGameError(event.reason?.message||event.reason||'Unhandled promise error'));
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x83c9e7);scene.fog=new THREE.Fog(0xa9ddeb,58,152);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8ec8e2);scene.fog=new THREE.Fog(0xb4dce9,64,148);
 const VIEW_SIZE=27.5;
 const camera=new THREE.OrthographicCamera(-VIEW_SIZE*innerWidth/innerHeight/2,VIEW_SIZE*innerWidth/innerHeight/2,VIEW_SIZE/2,-VIEW_SIZE/2,.1,220);
 camera.position.set(24,31,30);camera.lookAt(0,0,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.85));
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.5;renderer.physicallyCorrectLights=true;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xeafaff,0x577b87,2.75));
-const sun=new THREE.DirectionalLight(0xffefcf,3.35);sun.position.set(-16,30,18);sun.castShadow=true;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;renderer.physicallyCorrectLights=true;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xeafaff,0x577b87,2.15));
+const sun=new THREE.DirectionalLight(0xfff1dc,2.85);sun.position.set(-16,30,18);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;sun.shadow.bias=-.00025;scene.add(sun);
-const fillLight=new THREE.DirectionalLight(0x82dfff,1.15);fillLight.position.set(20,14,-18);scene.add(fillLight);
-const rimLight=new THREE.DirectionalLight(0xffd7a0,.7);rimLight.position.set(-18,10,-24);scene.add(rimLight);
+const fillLight=new THREE.DirectionalLight(0x82dfff,.92);fillLight.position.set(20,14,-18);scene.add(fillLight);
+const rimLight=new THREE.DirectionalLight(0xffd7a0,.58);rimLight.position.set(-18,10,-24);scene.add(rimLight);
+// Infinite painted sky: soft polar twilight, a cold sun halo and slow northern-light ribbons.
+const skyUniforms={time:{value:0}};
+const skyMaterial=new THREE.ShaderMaterial({
+ uniforms:skyUniforms,side:THREE.BackSide,depthWrite:false,depthTest:false,
+ vertexShader:`varying vec3 vDirection;void main(){vDirection=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+ fragmentShader:`uniform float time;varying vec3 vDirection;
+ void main(){
+  vec3 d=normalize(vDirection);float h=clamp(d.y,-.12,1.0);
+  vec3 horizon=vec3(.62,.82,.91),mid=vec3(.22,.48,.68),zenith=vec3(.035,.105,.22);
+  vec3 col=mix(horizon,mid,smoothstep(-.12,.38,h));col=mix(col,zenith,smoothstep(.28,.98,h)*.92);
+  float sunHalo=pow(max(dot(d,normalize(vec3(-.42,.48,-.76))),0.0),22.0);
+  col+=vec3(.30,.25,.16)*sunHalo*.42;
+  float wave1=exp(-pow((h-(.49+sin(d.x*5.2+time*.12)*.045+sin(d.z*3.0)*.025))/.035,2.0));
+  float wave2=exp(-pow((h-(.60+sin(d.x*4.0-time*.10+1.8)*.05))/.045,2.0));
+  float wave3=exp(-pow((h-(.72+sin(d.x*3.1+time*.08+3.0)*.035))/.04,2.0));
+  col+=vec3(.025,.25,.19)*wave1*.34+vec3(.055,.16,.38)*wave2*.27+vec3(.10,.29,.30)*wave3*.2;
+  gl_FragColor=vec4(col,1.0);
+ }`
+});
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(148,48,32),skyMaterial);skyDome.renderOrder=-1000;skyDome.frustumCulled=false;scene.add(skyDome);
 const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const snow=mat(0xf8fdff,.82),snowShade=mat(0xc9e8f3,.78),ice=new THREE.MeshPhysicalMaterial({color:0x12d5ed,roughness:.1,metalness:.22,clearcoat:1,clearcoatRoughness:.06,transparent:true,opacity:.9}),iceLight=mat(0xd7fbff,.12),wood=mat(0xc98b4a,.62),darkWood=mat(0x63402c,.7),green=mat(0x174f50),pine2=mat(0x23817a),stone=mat(0x718f9b,.84),metal=mat(0x9bc8d2,.24),gold=mat(0xffc453,.26),skin=mat(0xf0bf9a,.72),coat=mat(0x1684b7,.56),black=mat(0x203746,.8);
 const plank=mat(0xe0a65f,.68),plankLight=mat(0xf0c47d,.6),ropeMat=mat(0x5c493b),coral=mat(0xff725e,.42);
@@ -175,10 +222,10 @@ function paintTexture(kind){
  t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;
 }
 const woodTexture=paintTexture('wood'),snowTexture=paintTexture('snow');
-wood.map=woodTexture;wood.color.set(0xffffff);wood.needsUpdate=true;
+wood.map=woodTexture;wood.bumpMap=woodTexture;wood.bumpScale=.035;wood.color.set(0xffffff);wood.needsUpdate=true;
 darkWood.map=woodTexture;darkWood.color.set(0x98775c);darkWood.needsUpdate=true;
 plank.map=woodTexture;plankLight.map=woodTexture;plank.needsUpdate=plankLight.needsUpdate=true;
-snow.map=snowTexture;snow.needsUpdate=true;snowShade.map=snowTexture;snowShade.needsUpdate=true;
+snow.map=snowTexture;snow.bumpMap=snowTexture;snow.bumpScale=.045;snow.needsUpdate=true;snowShade.map=snowTexture;snowShade.bumpMap=snowTexture;snowShade.bumpScale=.035;snowShade.needsUpdate=true;
 function box(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function cone(parent,x,y,z,r,h,m,n=6){const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,n),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),snow);ground.rotation.x=-Math.PI/2;ground.position.y=-.18;ground.receiveShadow=true;scene.add(ground);
@@ -196,12 +243,15 @@ const waterMaterial=new THREE.ShaderMaterial({
     void main(){
       float w1=sin(vUv.x*57.0+time*1.8+sin(vUv.y*21.0))*.5+.5;
       float w2=sin(vUv.y*88.0-time*1.35+cos(vUv.x*29.0))*.5+.5;
-      float caustic=pow(max(0.0,1.0-abs(w1-w2)),7.0);
-      float sparkle=smoothstep(.76,.99,w1*w2);
-      vec3 deep=vec3(.005,.24,.42),shallow=vec3(.015,.72,.82);
-      vec3 color=mix(deep,shallow,smoothstep(.03,.98,vUv.y));
-      color+=vec3(.22,.72,.7)*caustic*.72;
-      color+=vec3(.12,.35,.42)*sparkle*.3;
+      float caustic=pow(max(0.0,1.0-abs(w1-w2)),5.0);
+      float sparkle=smoothstep(.69,.98,w1*w2);
+      float fineWave=sin(vUv.x*170.0+time*2.6+sin(vUv.y*46.0))*sin(vUv.y*132.0-time*2.0);
+      float longRipple=pow(max(0.0,sin(vUv.x*36.0-vUv.y*28.0+time*1.1)),12.0);
+      vec3 deep=vec3(.003,.105,.22),shallow=vec3(.012,.48,.63);
+      vec3 color=mix(deep,shallow,smoothstep(.02,.96,vUv.y));
+      color+=vec3(.20,.75,.79)*caustic*.82;
+      color+=vec3(.24,.58,.72)*sparkle*.42;
+      color+=vec3(.045,.16,.21)*fineWave*.11+vec3(.18,.43,.48)*longRipple*.32;
       float edge=min(min(vUv.x,1.0-vUv.x),min(vUv.y,1.0-vUv.y));
       color=mix(color,vec3(.84,.98,1.0),(1.0-smoothstep(0.0,.04,edge))*.72);
       gl_FragColor=vec4(color,.66);
@@ -216,10 +266,12 @@ for(let i=0;i<28;i++){
   shard.rotation.x=Math.PI/2;shard.rotation.z=Math.random()*Math.PI;
   shard.position.set(-2.65+Math.random()*.6,.035,z);shard.scale.set(1.4,1,.45);scene.add(shard);
 }
-const foamMat=new THREE.MeshBasicMaterial({color:0xe9fbff,transparent:true,opacity:.7});
+const foamRings=[];
 for(let i=0;i<30;i++){
-  const foam=new THREE.Mesh(new THREE.TorusGeometry(.24+Math.random()*.3,.035,5,14),foamMat);
-  foam.rotation.x=Math.PI/2;foam.position.set(-3.15+Math.random()*.25,.03,-34+Math.random()*68);scene.add(foam);
+  const phase=Math.random()*1,foamMat=new THREE.MeshBasicMaterial({color:0xe9fbff,transparent:true,opacity:.5,depthWrite:false});
+  const foam=new THREE.Mesh(new THREE.TorusGeometry(.24+Math.random()*.3,.026,6,18),foamMat);
+  foam.rotation.x=Math.PI/2;foam.position.set(-3.15+Math.random()*.25,.035,-34+Math.random()*68);scene.add(foam);
+  foamRings.push({mesh:foam,phase,base:.75+Math.random()*.5});
 }
 // Broad timber boardwalk: planks, cross-beams, edge trim and railings.
 box(scene,5.25,-.14,0,16.2,.48,47,darkWood);
@@ -316,12 +368,22 @@ function makeBarrel(x,z){
 makeBarrel(10.6,-1);makeBarrel(8.9,-1.5);
 const footprintMat=mat(0xb9d3df,.96),routePoints=[new THREE.Vector3(-1.4,.21,-8.3),new THREE.Vector3(1,.21,5),new THREE.Vector3(7,.21,5),new THREE.Vector3(4,.21,-3.1)];
 for(let seg=0;seg<routePoints.length-1;seg++){const a=routePoints[seg],b=routePoints[seg+1],dist=a.distanceTo(b),steps=Math.floor(dist/1.05);for(let i=0;i<steps;i++){const p=a.clone().lerp(b,(i+.5)/steps),side=i%2?-.16:.16;const mark=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),footprintMat);mark.position.set(p.x+side,.205,p.z);mark.scale.set(.7,.08,1.28);mark.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);scene.add(mark);}}
-for(let band=0;band<3;band++){const pts=[];for(let i=0;i<=18;i++){const x=-58+i*6.4,y=13+band*1.05+Math.sin(i*.64+band)*1.15,z=-54-band*1.5;pts.push(new THREE.Vector3(x,y,z));}const curve=new THREE.CatmullRomCurve3(pts);const aurora=new THREE.Mesh(new THREE.TubeGeometry(curve,100,.28+band*.07,8,false),new THREE.MeshBasicMaterial({color:[0x55efd7,0x81a9ff,0x69d8ec][band],transparent:true,opacity:.17,depthWrite:false,side:THREE.DoubleSide}));scene.add(aurora);}
-const snowCount=420,snowPositions=new Float32Array(snowCount*3);
+const auroraRibbons=[];
+for(let band=0;band<3;band++){
+ const pts=[];for(let i=0;i<=24;i++){const x=-68+i*5.8,y=13+band*1.35+Math.sin(i*.48+band)*1.6,z=-54-band*1.8;pts.push(new THREE.Vector3(x,y,z));}
+ const curve=new THREE.CatmullRomCurve3(pts);
+ const aurora=new THREE.Mesh(new THREE.TubeGeometry(curve,140,.42+band*.1,10,false),new THREE.MeshBasicMaterial({color:[0x55efd7,0x81a9ff,0x69d8ec][band],transparent:true,opacity:.25,depthWrite:false,side:THREE.DoubleSide}));
+ scene.add(aurora);auroraRibbons.push({mesh:aurora,baseY:0,phase:band*1.7,baseOpacity:.22});
+}
+const snowCount=760,snowPositions=new Float32Array(snowCount*3);
 for(let i=0;i<snowCount;i++){snowPositions[i*3]=-28+Math.random()*56;snowPositions[i*3+1]=2+Math.random()*22;snowPositions[i*3+2]=-38+Math.random()*76;}
 const snowGeometry=new THREE.BufferGeometry();snowGeometry.setAttribute('position',new THREE.BufferAttribute(snowPositions,3));
-const snowParticles=new THREE.Points(snowGeometry,new THREE.PointsMaterial({color:0xffffff,size:.12,transparent:true,opacity:.82,depthWrite:false,sizeAttenuation:true}));
+const snowParticles=new THREE.Points(snowGeometry,new THREE.PointsMaterial({color:0xffffff,size:.15,transparent:true,opacity:.88,depthWrite:false,sizeAttenuation:true}));
 scene.add(snowParticles);
+const nearSnowCount=190,nearSnowPositions=new Float32Array(nearSnowCount*3);
+for(let i=0;i<nearSnowCount;i++){nearSnowPositions[i*3]=-25+Math.random()*50;nearSnowPositions[i*3+1]=Math.random()*20;nearSnowPositions[i*3+2]=-32+Math.random()*64;}
+const nearSnowGeometry=new THREE.BufferGeometry();nearSnowGeometry.setAttribute('position',new THREE.BufferAttribute(nearSnowPositions,3));
+const nearSnow=new THREE.Points(nearSnowGeometry,new THREE.PointsMaterial({color:0xf7fdff,size:.24,transparent:true,opacity:.48,depthWrite:false,sizeAttenuation:true}));scene.add(nearSnow);
 // Painted shopfront with a timber frame, snowy roof, warm windows and a readable sign.
 function makeSignTexture(title,subtitle,base='#164d68',accent='#ffc96e'){
   const c=document.createElement('canvas');c.width=512;c.height=192;const ctx=c.getContext('2d');
@@ -343,6 +405,16 @@ box(stall,0,1.62,-2.36,2.48,.82,.08,mat(0x27586a,.3));
 for(const x of [-1.28,0,1.28])box(stall,x,1.62,-2.44,.09,.92,.1,plankLight);
 const signMesh=new THREE.Mesh(new THREE.PlaneGeometry(3.7,1.2),new THREE.MeshBasicMaterial({map:makeSignTexture('FROSTBOUND','FRESH CATCH • WARM FOOD'),toneMapped:false}));
 signMesh.position.set(0,3.04,-2.53);stall.add(signMesh);
+// Warm festival bulbs and a delicate dark cable give the market a welcoming focal point.
+const marketBulbs=[],marketWirePoints=[];
+for(let i=0;i<=12;i++){
+ const x=-2.48+i*.413,y=2.73-Math.sin(i/12*Math.PI)*.22,z=-2.54;
+ marketWirePoints.push(new THREE.Vector3(x,y+.08,z));
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),new THREE.MeshStandardMaterial({color:0xffe1a0,emissive:0xffa83f,emissiveIntensity:1.35,roughness:.22}));
+ bulb.position.set(x,y,z);stall.add(bulb);marketBulbs.push({mesh:bulb,phase:i*.58});
+}
+const marketWire=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(marketWirePoints),60,.018,6,false),mat(0x42515a,.8));stall.add(marketWire);
+const marketGlow=new THREE.PointLight(0xffc36f,.7,10,2);marketGlow.position.set(0,2.65,-1.6);stall.add(marketGlow);
 // Detailed machines with coloured housings, top panels, chimneys and labels.
 function station(x,z,color,label,sub){
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
@@ -764,6 +836,9 @@ const frontGable=new THREE.Mesh(new THREE.ShapeGeometry(gableShape),gableMat);fr
 const backGable=new THREE.Mesh(new THREE.ShapeGeometry(gableShape),gableMat);backGable.position.set(0,2.32,-1.99);backGable.rotation.y=Math.PI;workerHouse.add(backGable);
 const roofLeft=box(workerHouse,-1.12,3.03,0,2.85,.22,4.45,mat(0x28627d,.48));roofLeft.rotation.z=.58;
 const roofRight=box(workerHouse,1.12,3.03,0,2.85,.22,4.45,mat(0x28627d,.48));roofRight.rotation.z=-.58;
+const roofSnowLeft=box(workerHouse,-1.12,3.19,0,2.82,.12,4.48,snow);roofSnowLeft.rotation.z=.58;
+const roofSnowRight=box(workerHouse,1.12,3.19,0,2.82,.12,4.48,snow);roofSnowRight.rotation.z=-.58;
+for(let i=0;i<7;i++){const icicle=cone(workerHouse,-1.75+i*.58,2.85,2.18,.075,.32+Math.random()*.25,iceLight,6);icicle.rotation.z=Math.PI;}
 box(workerHouse,0,.9,2.02,1.02,1.82,.14,darkWood);
 box(workerHouse,0,.9,2.11,.76,1.56,.05,wood);
 for(const x of [-1.52,1.52]){
@@ -1165,10 +1240,20 @@ rods.forEach((r,i)=>{r.float.position.y=.035+Math.sin(clock.elapsedTime*2.2+i)*.
 if(carriedItem){carriedItem.rotation.z=(carriedStage==='meal'?0:-.12)+Math.sin(clock.elapsedTime*5)*.025;carriedItem.position.y=(carriedStage==='meal'?1.02:1.08)+Math.sin(clock.elapsedTime*7)*.018;}
 const snowArray=snowGeometry.attributes.position.array;
 for(let i=0;i<snowCount;i++){
- const k=i*3;snowArray[k+1]-=.025;snowArray[k]+=Math.sin(clock.elapsedTime*.6+i)*.0018;
+ const k=i*3;snowArray[k+1]-=.042;snowArray[k]+=.004+Math.sin(clock.elapsedTime*.6+i)*.002;
  if(snowArray[k+1]<.1){snowArray[k+1]=18+Math.random()*8;snowArray[k]=-28+Math.random()*56;snowArray[k+2]=-38+Math.random()*76;}
 }
 snowGeometry.attributes.position.needsUpdate=true;
+const nearArray=nearSnowGeometry.attributes.position.array;
+for(let i=0;i<nearSnowCount;i++){
+ const k=i*3;nearArray[k+1]-=.105;nearArray[k]+=.012+Math.sin(clock.elapsedTime*1.4+i)*.004;
+ if(nearArray[k+1]<0){nearArray[k+1]=17+Math.random()*5;nearArray[k]=-25+Math.random()*50;nearArray[k+2]=-32+Math.random()*64;}
+}
+nearSnowGeometry.attributes.position.needsUpdate=true;
+foamRings.forEach(({mesh,phase,base})=>{const p=(clock.elapsedTime*.19+phase)%1;mesh.scale.setScalar(base*(.55+p*1.45));mesh.material.opacity=(1-p)*.36;});
+auroraRibbons.forEach(({mesh,phase,baseOpacity})=>{mesh.position.y=Math.sin(clock.elapsedTime*.22+phase)*.38;mesh.rotation.z=Math.sin(clock.elapsedTime*.12+phase)*.008;mesh.material.opacity=baseOpacity+Math.sin(clock.elapsedTime*.5+phase)*.045;});
+marketBulbs.forEach(({mesh,phase})=>{mesh.material.emissiveIntensity=1.05+Math.sin(clock.elapsedTime*2.1+phase)*.35;});
+skyUniforms.time.value=clock.elapsedTime;
 // Customer queue movement is handled by updateCustomerQueue().
 waterUniforms.time.value=clock.elapsedTime;
 renderer.render(scene,camera)}
