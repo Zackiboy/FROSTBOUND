@@ -741,15 +741,15 @@ const move=new THREE.Vector3().addScaledVector(dir,forward).addScaledVector(righ
 if(move.lengthSq()>0&&!doing){
   move.normalize();player.position.addScaledVector(move,speed*dt);player.rotation.y=Math.atan2(move.x,move.z);
   gaitPhase+=speed*dt*2.35;const swing=Math.sin(gaitPhase)*.58,bob=Math.abs(Math.sin(gaitPhase*2))*.035;
-  leg1.rotation.x=swing;leg2.rotation.x=-swing;player.userData.torso.position.y=1.24+bob;
+  leg1.rotation.x=swing;leg2.rotation.x=-swing;player.position.y=bob;
   if(!carriedStage){arm1.rotation.x=-swing*.42;arm2.rotation.x=swing*.42;}else{carryPose();arm1.rotation.x+=swing*.12;arm2.rotation.x-=swing*.12;}
-}else{leg1.rotation.x=leg2.rotation.x=0;player.userData.torso.position.y=1.24;resetArmPose();}
+}else{leg1.rotation.x=leg2.rotation.x=0;player.position.y=0;resetArmPose();}
 player.position.x=THREE.MathUtils.clamp(player.position.x,-21,18);
 player.position.z=THREE.MathUtils.clamp(player.position.z,-33,33);
 if(doing){workTimer+=dt;const duration=doing==='fish'?(rodLevel?4.5:5.2):doing==='load'?1.55:doing==='cook'?Math.max(3.6,6.8-cookLevel*1.4):doing==='cut'?Math.max(2.5,5-cutLevel*1.2):1.3;ui.bar.style.width=Math.min(100,workTimer/duration*100)+'%';if(doing==='fish')updateFishingAction(workTimer,duration);if(doing==='load')updateLoadingAction(workTimer);if(doing==='cook')updateCookingAction(workTimer,duration);if(doing==='cut')updateCuttingAction(workTimer);if(doing==='serve')updateServingAction(workTimer);if(workTimer>=duration)finishWork()}else ui.bar.style.width='0%';
 processAutomation(dt);updateCustomerQueue(dt);
-if(cookHire){cookerWorker.rotation.y=Math.sin(clock.elapsedTime*1.2)*.12;cookerWorker.userData.arms[0].rotation.x=Math.sin(clock.elapsedTime*3.1)*.18;cookerWorker.userData.arms[1].rotation.x=-.24+Math.sin(clock.elapsedTime*3.1+1)*.12;cookerWorker.userData.torso.position.y=1.24+Math.sin(clock.elapsedTime*2.2)*.025;}
-if(cutHire){cutterWorker.rotation.y=Math.sin(clock.elapsedTime*1.1+1)*.12;cutterWorker.userData.arms[0].rotation.x=-.22+Math.sin(clock.elapsedTime*3.8)*.2;cutterWorker.userData.arms[1].rotation.x=.18+Math.sin(clock.elapsedTime*3.8+1)*.16;cutterWorker.userData.torso.position.y=1.24+Math.sin(clock.elapsedTime*2.4)*.025;}
+if(cookHire){cookerWorker.rotation.y=Math.sin(clock.elapsedTime*1.2)*.12;cookerWorker.userData.arms[0].rotation.x=Math.sin(clock.elapsedTime*3.1)*.18;cookerWorker.userData.arms[1].rotation.x=-.24+Math.sin(clock.elapsedTime*3.1+1)*.12;cookerWorker.position.y=Math.abs(Math.sin(clock.elapsedTime*2.2))*.022;}
+if(cutHire){cutterWorker.rotation.y=Math.sin(clock.elapsedTime*1.1+1)*.12;cutterWorker.userData.arms[0].rotation.x=-.22+Math.sin(clock.elapsedTime*3.8)*.2;cutterWorker.userData.arms[1].rotation.x=.18+Math.sin(clock.elapsedTime*3.8+1)*.16;cutterWorker.position.y=Math.abs(Math.sin(clock.elapsedTime*2.4))*.022;}
 lanternLights.forEach((light,i)=>{light.intensity=1.05+Math.sin(clock.elapsedTime*4+i*1.7)*.13;});
 automationFireTimer=Math.max(0,automationFireTimer-dt);if(doing!=='cook')setFurnacePower(automationFireTimer>0?automationFireTimer/1.1:0);
 cookerSteam.forEach(({mesh,phase})=>{const t=(clock.elapsedTime*.42+phase)%1;mesh.position.y=2.55+t*1.42;mesh.position.x=.7+Math.sin(clock.elapsedTime*1.1+phase*5)*.12;mesh.scale.setScalar(.36+t*.72);mesh.material.opacity=(1-t)*(.06+manualFurnacePower*.45);});
