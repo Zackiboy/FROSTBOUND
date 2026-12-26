@@ -482,7 +482,7 @@ document.querySelector('#rod').onclick=()=>buy('rod',35,()=>{
  const extraLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([extraTip,extraBob]),new THREE.LineBasicMaterial({color:0xf0fbff,transparent:true,opacity:.95}));
  extraRod.add(extraLine);
  const extraFloat=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),coral);extraFloat.position.copy(extraBob);extraRod.add(extraFloat);
- scene.add(extraRod);extraRod.position.set(1.15,0,-8.3);
+ scene.add(extraRod);extraRod.position.set(-1.8,0,-8.3);
  rods.push({rod:extraPole,float:extraFloat,baseZ:-8.3});
 });
 document.querySelector('#cook').onclick=()=>buy('cook',45,()=>cookLevel=1);
