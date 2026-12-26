@@ -77,6 +77,8 @@ button span{color:#ffe09a}
   #level{bottom:70px;left:10px}
 }
 
+.objective-chip{position:absolute;top:88px;left:20px;max-width:310px;padding:10px 14px;border-radius:13px;background:rgba(13,55,78,.82);border:1px solid rgba(220,246,255,.3);color:#f3fbff;font-size:11px;line-height:1.4;box-shadow:0 8px 24px rgba(5,45,70,.16);backdrop-filter:blur(12px)}
+@media(max-width:700px){.objective-chip{top:72px;left:10px;max-width:200px;font-size:10px;padding:8px 10px}}
 </style>
 </head>
 <body>
@@ -84,6 +86,7 @@ button span{color:#ffe09a}
  <div class="top"><div class="brand"><b>FROSTBOUND</b><small>WINTER WORKS · CHAPTER 01</small></div><div class="stats">
   <div class="stat"><small>Cash</small><span id="cash">$0</span></div><div class="stat"><small>Fish</small><span id="fish">0</span></div><div class="stat"><small>Orders</small><span id="orders">0</span></div>
  </div></div>
+ <div id="objective" class="objective-chip">Catch fish at the pier, prepare it at each station, and serve customers.</div>
  <div id="upgradeCard" class="upgrade-card" aria-live="polite">
   <div class="upgrade-card-top"><span id="upgradeTag">STATION UPGRADES</span><span class="upgrade-live">NEARBY</span></div>
   <section class="upgrade-set" id="upgrade-rod"><h3>Fishing pier</h3><p>Improve your starter rod. The same rod gets upgraded in place.</p><button id="rod">Better fishing rod <span>$35</span></button></section>
