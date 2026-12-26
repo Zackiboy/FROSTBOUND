@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="frostbound-build" content="2026.12.26.3">
+<meta name="frostbound-build" content="2026.12.26.4">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -92,7 +92,7 @@ button:hover{background:linear-gradient(135deg,#22a8c0,#176d98)}
 </head>
 <body>
 <div id="hud">
- <div class="top"><div class="brand"><b>FROSTBOUND</b><small>WINTER WORKS · CHAPTER 01 · BUILD 2026.12.26.3</small></div><div class="stats">
+ <div class="top"><div class="brand"><b>FROSTBOUND</b><small>WINTER WORKS · CHAPTER 01 · BUILD 2026.12.26.4</small></div><div class="stats">
   <div class="stat"><small>Cash</small><span id="cash">$0</span></div><div class="stat"><small>Fish</small><span id="fish">0</span></div><div class="stat"><small>Orders</small><span id="orders">0</span></div><div class="stat"><small>Stock</small><span id="stock">0 / 0 / 0</span></div>
  </div></div>
  <div id="objective" class="objective-chip">Catch fish, prepare each order, then serve your customers.</div><div id="orderPanel"><div class="order-head"><span>NEXT CUSTOMER</span><span id="queueCount">3 IN LINE</span></div><strong id="orderText">1 × Fish meal</strong><small id="stockText">Raw 0 · Cooked 0 · Ready 0</small></div>
@@ -523,7 +523,7 @@ cutterWorker.position.set(8.25,0,7.1);cutterWorker.scale.setScalar(.82);cutterWo
 function processAutomation(dt){
  if(cookHire&&raw>0&&doing!=='cook'){cookWorkerTimer+=dt;if(cookWorkerTimer>=Math.max(1.8,4.2-cookLevel*.75)){cookWorkerTimer=0;raw--;fish=Math.max(0,fish-1);cooked++;toast('Cooker worker finished one fish.');update();}}else if(!cookHire||raw<=0)cookWorkerTimer=0;
  if(cutHire&&cooked>0&&doing!=='cut'){cutWorkerTimer+=dt;if(cutWorkerTimer>=Math.max(1.7,3.6-cutLevel*.65)){cutWorkerTimer=0;cooked--;cut++;toast('Cutter worker prepared one portion.');update();}}else if(!cutHire||cooked<=0)cutWorkerTimer=0;
- if(beltOn&&cut>=orderNeed()&&queueReady()){conveyorTimer+=dt;if(conveyorTimer>=2.6){conveyorTimer=0;deliverOrder();}}else conveyorTimer=0;
+ if(beltOn&&doing!=='serve'&&cut>=orderNeed()&&queueReady()){conveyorTimer+=dt;if(conveyorTimer>=2.6){conveyorTimer=0;deliverOrder();}}else conveyorTimer=0;
 }
 let clock=new THREE.Clock();
 function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);
