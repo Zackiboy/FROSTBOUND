@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="frostbound-build" content="2026.12.26.14">
+<meta name="frostbound-build" content="2026.12.26.15">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -116,6 +116,8 @@ button:hover{background:linear-gradient(135deg,#22a8c0,#176d98)}
   <p>Hire staff to keep fish moving through your business while you work.</p>
   <button id="hireCookWorker" type="button">Hire cooker worker <span>$90</span></button>
   <button id="hireCutWorker" type="button">Hire cutter worker <span>$110</span></button>
+  <button id="hireFisherWorker" type="button">Hire fisher <span>$180</span></button>
+  <button id="hireCarrierWorker" type="button">Hire carrier <span>$150</span></button>
  </div>
  <div id="help">W A S D — Move around<br>SHIFT — Run · E — Interact</div>
  <div id="hint"><b>WASD</b> move · Walk to the fishing pier and press <b>E</b></div>
@@ -714,8 +716,8 @@ const heldRodPole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.075,2.75,14),m
 const heldRodGrip=new THREE.Mesh(new THREE.CylinderGeometry(.065,.075,.52,12),mat(0x263b4a,.62));heldRodGrip.position.set(0,.3,0);heldRodGrip.rotation.z=-.36;heldRodGrip.rotation.x=.32;heldRodPivot.add(heldRodGrip);
 const heldRodReel=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.13,16),gold);heldRodReel.rotation.x=Math.PI/2;heldRodReel.position.set(.07,.46,.12);heldRodPivot.add(heldRodReel);
 const heldRodTipLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0xf0fbff,transparent:true,opacity:.98}));scene.add(heldRodTipLine);heldRodTipLine.visible=false;
-let keys={},fish=0,cash=0,pendingCash=0,carriedCash=0,orders=0,raw=0,cooked=0,cut=0,rodLevel=0,cookLevel=0,cutLevel=0,cookHire=false,cutHire=false,beltOn=false,chapter=1,progress=0,doing=null,workTimer=0,customer=null,carriedStage=null,carriedItem=null,carriedCount=0,ovenLevel=0,cutterSizeLevel=0,ovenLoaded=0,cutterLoaded=0,activeCutCount=0;
-let cookWorkerTimer=0,cutWorkerTimer=0,conveyorTimer=0,autoCookTimer=0,autoCutTimer=0,servingFromCarry=false,conveyorGroup=null;let cookingJob=false,cookingTimer=0,cuttingJob=false,cuttingTimer=0,servingJob=false,servingTimer=0;const conveyorRollers=[],conveyorItems=[];
+let keys={},fish=0,cash=0,pendingCash=0,carriedCash=0,orders=0,raw=0,cooked=0,cut=0,rodLevel=0,cookLevel=0,cutLevel=0,cookHire=false,cutHire=false,fisherHire=false,carrierHire=false,beltOn=false,chapter=1,progress=0,doing=null,workTimer=0,customer=null,carriedStage=null,carriedItem=null,carriedCount=0,ovenLevel=0,cutterSizeLevel=0,ovenLoaded=0,cutterLoaded=0,activeCutCount=0;
+let cookWorkerTimer=0,cutWorkerTimer=0,fisherTimer=0,carrierTimer=0,conveyorTimer=0,autoCookTimer=0,autoCutTimer=0,servingFromCarry=false,conveyorGroup=null;let cookingJob=false,cookingTimer=0,cuttingJob=false,cuttingTimer=0,servingJob=false,servingTimer=0;const conveyorRollers=[],conveyorItems=[];
 const ui={cash:document.querySelector('#cash'),fish:document.querySelector('#fish'),orders:document.querySelector('#orders'),stock:document.querySelector('#stock'),stockText:document.querySelector('#stockText'),orderText:document.querySelector('#orderText'),queueCount:document.querySelector('#queueCount'),hint:document.querySelector('#hint'),toast:document.querySelector('#toast'),objective:document.querySelector('#objective'),bar:document.querySelector('#bar')};
 function update(){
  ui.cash.textContent='$'+cash;ui.fish.textContent=fish;ui.orders.textContent=orders;ui.stock.textContent=raw+' / '+cooked+' / '+cut;
@@ -793,12 +795,16 @@ function setUpgradeCard(){
  sizeUpgradeButton.style.left='50%';sizeUpgradeButton.style.top='auto';sizeUpgradeButton.style.bottom='112px';
 }
 function updateWorkerCard(){
- const cookButton=document.querySelector('#hireCookWorker'),cutButton=document.querySelector('#hireCutWorker');
- if(!cookButton||!cutButton)return;
+ const cookButton=document.querySelector('#hireCookWorker'),cutButton=document.querySelector('#hireCutWorker'),fisherButton=document.querySelector('#hireFisherWorker'),carrierButton=document.querySelector('#hireCarrierWorker');
+ if(!cookButton||!cutButton||!fisherButton||!carrierButton)return;
  cookButton.disabled=cookHire||cash<90;
  cookButton.innerHTML=cookHire?'Cooker worker <span>HIRED</span>':'Hire cooker worker <span>$90</span>';
  cutButton.disabled=cutHire||cash<110;
  cutButton.innerHTML=cutHire?'Cutter worker <span>HIRED</span>':'Hire cutter worker <span>$110</span>';
+ fisherButton.disabled=fisherHire||cash<180;
+ fisherButton.innerHTML=fisherHire?'Fisher <span>HIRED</span>':'Hire fisher <span>$180</span>';
+ carrierButton.disabled=carrierHire||cash<150;
+ carrierButton.innerHTML=carrierHire?'Carrier <span>HIRED</span>':'Hire carrier <span>$150</span>';
 }
 function openWorkerHouse(){workerCardOpen=true;workerCard.style.display='block';updateWorkerCard();toast('Welcome to the Worker House. Hire staff for your stations.');}
 function facePoint(point){const dx=point.x-player.position.x,dz=point.z-player.position.z;player.rotation.y=Math.atan2(dx,dz);}
@@ -996,7 +1002,9 @@ let extraRodGroup=null;
 function applyRodUpgrade(){rodLevel=1;rodMesh.material=mat(0x27c9d4,.18);rodMesh.scale.set(1.14,1.08,1.14);rodReel.material=mat(0xffd16d,.18);if(rodUpgradeAccent)return;rodUpgradeAccent=new THREE.Mesh(new THREE.TorusGeometry(.14,.045,10,22),mat(0xffd16d,.18));rodUpgradeAccent.position.copy(rodReel.position);rodUpgradeAccent.rotation.x=Math.PI/2;scene.add(rodUpgradeAccent);if(extraRodGroup)return;extraRodGroup=new THREE.Group();box(extraRodGroup,0,.42,0,.5,.62,.5,darkWood);const extraPole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.09,3.5,14),mat(0x27c9d4,.18));extraPole.position.set(.55,1.48,0);extraPole.rotation.z=-.43;extraPole.castShadow=true;extraRodGroup.add(extraPole);const extraReel=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.16,16),mat(0xffd16d,.18));extraReel.rotation.x=Math.PI/2;extraReel.position.set(.85,1.03,0);extraRodGroup.add(extraReel);const extraTip=new THREE.Vector3(.28,3.04,0),extraBob=new THREE.Vector3(-2.45,.02,.7);extraRodGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([extraTip,extraBob]),new THREE.LineBasicMaterial({color:0xf0fbff,transparent:true,opacity:.95})));const extraFloat=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),coral);extraFloat.position.copy(extraBob);extraRodGroup.add(extraFloat);extraRodGroup.position.set(-.4,0,-8.3);scene.add(extraRodGroup);rods.push({rod:extraPole,float:extraFloat,baseZ:-8.3});}
 function installBelt(){if(conveyorGroup)return;conveyorGroup=new THREE.Group();counter.add(conveyorGroup);box(conveyorGroup,0,1.57,0,3.35,.13,.9,mat(0x244454,.36));box(conveyorGroup,0,1.67,-.49,3.45,.16,.11,metal);box(conveyorGroup,0,1.67,.49,3.45,.16,.11,metal);for(let i=0;i<10;i++){const roller=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.78,14),metal);roller.rotation.x=Math.PI/2;roller.position.set(-1.48+i*.33,1.69,0);conveyorGroup.add(roller);conveyorRollers.push(roller);}for(let i=0;i<3;i++){const item=new THREE.Group();const body=new THREE.Mesh(new THREE.SphereGeometry(.26,16,12),mat(0x8dc9dd,.25));body.scale.set(1.35,.48,.55);item.add(body);const tail=new THREE.Mesh(new THREE.ConeGeometry(.14,.25,4),mat(0x3d7896,.3));tail.position.x=-.34;tail.rotation.z=Math.PI/2;item.add(tail);item.position.set(-1.2+i*.9,1.83,0);conveyorGroup.add(item);conveyorItems.push(item);}}
 function hireStaff(role){
- if(role==='cook'){
+ if(role==='fisher'){if(fisherHire)return toast('You already hired a fisher.');if(cash<180)return toast('You need $180 to hire a fisher.');cash-=180;fisherHire=true;fisherWorker.visible=true;}
+ else if(role==='carrier'){if(carrierHire)return toast('You already hired a carrier.');if(cash<150)return toast('You need $150 to hire a carrier.');cash-=150;carrierHire=true;carrierWorker.visible=true;}
+ else if(role==='cook'){
   if(cookHire)return toast('You already hired a cooker worker.');
   if(cash<90)return toast('You need $90 to hire a cooker worker.');
   cash-=90;cookHire=true;cookerWorker.visible=true;
@@ -1009,6 +1017,8 @@ function hireStaff(role){
 }
 document.querySelector('#hireCookWorker').onclick=()=>hireStaff('cook');
 document.querySelector('#hireCutWorker').onclick=()=>hireStaff('cut');
+document.querySelector('#hireFisherWorker').onclick=()=>hireStaff('fisher');
+document.querySelector('#hireCarrierWorker').onclick=()=>hireStaff('carrier');
 document.querySelector('#closeWorkerCard').onclick=()=>{workerCardOpen=false;workerCard.style.display='none';};
 function buySizeUpgrade(){
  if(!activeSizeTarget)return;
@@ -1045,15 +1055,15 @@ function deliverOrder(fromCarry=false){
  cut-=need;pendingCash+=need*25;refreshCashPickupVisual();orders++;advanceCustomerQueue();toast('Order delivered! $'+(need*25)+' payment is waiting on the gold cash square.');update();saveGame();return true;
 }
 
-function saveGame(){try{localStorage.setItem('frostbound-save-v4',JSON.stringify({cash,pendingCash,carriedCash,carriedCount,fish,orders,raw,cooked,cut,rodLevel,cookLevel,cutLevel,cookHire,cutHire,beltOn,chapter,carriedStage,ovenLevel,cutterSizeLevel,ovenLoaded,cutterLoaded,activeCutCount}));}catch(e){console.warn('Save unavailable',e);}}
+function saveGame(){try{localStorage.setItem('frostbound-save-v4',JSON.stringify({cash,pendingCash,carriedCash,carriedCount,fish,orders,raw,cooked,cut,rodLevel,cookLevel,cutLevel,cookHire,cutHire,fisherHire,carrierHire,beltOn,chapter,carriedStage,ovenLevel,cutterSizeLevel,ovenLoaded,cutterLoaded,activeCutCount}));}catch(e){console.warn('Save unavailable',e);}}
 function restoreGame(){
  try{
   const d=JSON.parse(localStorage.getItem('frostbound-save-v4')||localStorage.getItem('frostbound-save-v3')||'null');if(!d)return;
   cash=Math.max(0,Number(d.cash)||0);pendingCash=Math.max(0,Number(d.pendingCash)||0);carriedCash=Math.max(0,Number(d.carriedCash)||0);carriedCount=Math.max(0,Number(d.carriedCount)||0);cutterLoaded=Math.max(0,Number(d.cutterLoaded)||0)+Math.max(0,Number(d.activeCutCount)||0);activeCutCount=0;fish=Math.max(0,Number(d.fish)||0);orders=Math.max(0,Number(d.orders)||0);raw=Math.max(0,Number(d.raw)||0);cooked=Math.max(0,Number(d.cooked)||0);cut=Math.max(0,Number(d.cut)||0);
-  rodLevel=d.rodLevel?1:0;cookLevel=d.cookLevel?1:0;cutLevel=d.cutLevel?1:0;cookHire=!!d.cookHire;cutHire=!!d.cutHire;beltOn=!!d.beltOn;chapter=d.chapter===2?2:1;
+  rodLevel=d.rodLevel?1:0;cookLevel=d.cookLevel?1:0;cutLevel=d.cutLevel?1:0;cookHire=!!d.cookHire;cutHire=!!d.cutHire;fisherHire=!!d.fisherHire;carrierHire=!!d.carrierHire;beltOn=!!d.beltOn;chapter=d.chapter===2?2:1;
   ovenLevel=Math.max(0,Math.min(2,Number(d.ovenLevel)||0));cutterSizeLevel=d.cutterSizeLevel?1:0;ovenLoaded=Math.max(0,Number(d.ovenLoaded)||0);
   carriedStage=['raw','cooked','meal','cash'].includes(d.carriedStage)?d.carriedStage:null;if(carriedStage!=='cash')carriedCash=0;if(carriedStage==='cash')carriedCount=0;
-  if(rodLevel)applyRodUpgrade();if(cookHire)cookerWorker.visible=true;if(cutHire)cutterWorker.visible=true;
+  if(rodLevel)applyRodUpgrade();if(cookHire)cookerWorker.visible=true;if(cutHire)cutterWorker.visible=true;if(fisherHire)fisherWorker.visible=true;if(carrierHire)carrierWorker.visible=true;
   if(beltOn)installBelt();if(ovenLevel)applyOvenUpgrade();if(cutterSizeLevel)applyCutterUpgrade();rebuildStockVisuals();refreshCashPickupVisual();toast('Saved progress loaded.');
  }catch(e){console.warn('Save could not be restored',e);}
 }
@@ -1062,11 +1072,17 @@ const cookerWorker=makePerson({coat:0x4da58f,skin:0xeab895,hair:0x4b332a});
 cookerWorker.position.set(-.65,0,7.1);cookerWorker.scale.setScalar(.82);cookerWorker.visible=false;scene.add(cookerWorker);
 const cutterWorker=makePerson({coat:0xc18b44,skin:0xf0c9a8,hair:0x332a25});
 cutterWorker.position.set(8.25,0,7.1);cutterWorker.scale.setScalar(.82);cutterWorker.visible=false;scene.add(cutterWorker);
+const fisherWorker=makePerson({coat:0x287db8,skin:0xe8b58f,hair:0x48352b,scarf:0x74d8ee});
+fisherWorker.position.set(-4.2,0,-10.2);fisherWorker.scale.setScalar(.86);fisherWorker.visible=false;scene.add(fisherWorker);
+const carrierWorker=makePerson({coat:0x8a6ac2,skin:0xf0c5a2,hair:0x392d28,scarf:0xf2c65f});
+carrierWorker.position.set(4.9,0,8.7);carrierWorker.scale.setScalar(.84);carrierWorker.visible=false;scene.add(carrierWorker);
 function processAutomation(dt){
  if(ovenLoaded>0&&!cookingJob){autoCookTimer+=dt;if(autoCookTimer>=.9){autoCookTimer=0;startCookingJob();}}else if(ovenLoaded===0||cookingJob)autoCookTimer=0;
  if(cutterLoaded>0&&!cuttingJob){autoCutTimer+=dt;if(autoCutTimer>=.9){autoCutTimer=0;startCuttingJob();}}else if(cutterLoaded===0||cuttingJob)autoCutTimer=0;
- if(cookHire&&rawFishVisuals.length>0){cookWorkerTimer+=dt;if(cookWorkerTimer>=Math.max(1.8,4.2-cookLevel*.75)){cookWorkerTimer=0;removeStockFish('raw');raw--;fish=Math.max(0,fish-1);cooked++;addStockFish('cooked');automationFireTimer=1.1;toast('Cooker worker finished one fish.');update();}}else if(!cookHire||rawFishVisuals.length===0)cookWorkerTimer=0;
- if(cutHire&&cookedFishVisuals.length>0){cutWorkerTimer+=dt;if(cutWorkerTimer>=Math.max(1.7,3.6-cutLevel*.65)){cutWorkerTimer=0;removeStockFish('cooked');cooked--;cut++;addReadyMeal();toast('Cutter worker prepared one portion.');update();}}else if(!cutHire||cookedFishVisuals.length===0)cutWorkerTimer=0;
+ if(fisherHire){fisherTimer+=dt;if(fisherTimer>=7.5){fisherTimer=0;fish++;raw++;addStockFish('raw');toast('Your fisher brought in a fish!');update();saveGame();}}else fisherTimer=0;
+ if(carrierHire){carrierTimer+=dt;if(carrierTimer>=1.35){carrierTimer=0;let moved=false;if(rawFishVisuals.length>0&&ovenLoaded<ovenCapacity()){const item=removeStockFish('raw');if(item){raw=Math.max(0,raw-1);ovenLoaded++;ovenLoadedVisuals.push(item);arrangeStockVisuals();moved=true;}}else if(cookedFishVisuals.length>0&&cutterLoaded<cutterCapacity()){const item=removeStockFish('cooked');if(item){cooked=Math.max(0,cooked-1);cutterLoaded++;cutterFeedVisuals.push(item);arrangeStockVisuals();moved=true;}}else if(queueReady()&&cut>=orderNeed()&&readyMealVisuals.length>=orderNeed()){deliverOrder(false);moved=true;}if(moved){update();saveGame();}}}else carrierTimer=0;
+ if(cookHire&&!carrierHire&&rawFishVisuals.length>0){cookWorkerTimer+=dt;if(cookWorkerTimer>=Math.max(1.8,4.2-cookLevel*.75)){cookWorkerTimer=0;removeStockFish('raw');raw--;fish=Math.max(0,fish-1);cooked++;addStockFish('cooked');automationFireTimer=1.1;toast('Cooker worker finished one fish.');update();}}else if(!cookHire||rawFishVisuals.length===0)cookWorkerTimer=0;
+ if(cutHire&&!carrierHire&&cookedFishVisuals.length>0){cutWorkerTimer+=dt;if(cutWorkerTimer>=Math.max(1.7,3.6-cutLevel*.65)){cutWorkerTimer=0;removeStockFish('cooked');cooked--;cut++;addReadyMeal();toast('Cutter worker prepared one portion.');update();}}else if(!cutHire||cookedFishVisuals.length===0)cutWorkerTimer=0;
  if(beltOn&&cut>=orderNeed()&&readyMealVisuals.length>=orderNeed()&&queueReady()){conveyorTimer+=dt;if(conveyorTimer>=2.6){conveyorTimer=0;deliverOrder();}}else conveyorTimer=0;
 }
 
@@ -1102,6 +1118,8 @@ else if(!doing&&pickupKey!==autoPickupPadKey){
 }
 if(cookHire){cookerWorker.rotation.y=Math.sin(clock.elapsedTime*1.2)*.12;cookerWorker.userData.arms[0].rotation.x=Math.sin(clock.elapsedTime*3.1)*.18;cookerWorker.userData.arms[1].rotation.x=-.24+Math.sin(clock.elapsedTime*3.1+1)*.12;cookerWorker.position.y=Math.abs(Math.sin(clock.elapsedTime*2.2))*.022;}
 if(cutHire){cutterWorker.rotation.y=Math.sin(clock.elapsedTime*1.1+1)*.12;cutterWorker.userData.arms[0].rotation.x=-.22+Math.sin(clock.elapsedTime*3.8)*.2;cutterWorker.userData.arms[1].rotation.x=.18+Math.sin(clock.elapsedTime*3.8+1)*.16;cutterWorker.position.y=Math.abs(Math.sin(clock.elapsedTime*2.4))*.022;}
+if(fisherHire){fisherWorker.rotation.y=Math.sin(clock.elapsedTime*.9)*.14;fisherWorker.userData.arms[0].rotation.x=-.4+Math.sin(clock.elapsedTime*2.2)*.16;fisherWorker.userData.arms[1].rotation.x=-.3+Math.sin(clock.elapsedTime*2.2+1)*.14;fisherWorker.position.y=Math.abs(Math.sin(clock.elapsedTime*2))*.025;}
+if(carrierHire){carrierWorker.rotation.y=Math.sin(clock.elapsedTime*1.3+1)*.14;carrierWorker.userData.arms[0].rotation.x=-.25+Math.sin(clock.elapsedTime*3)*.18;carrierWorker.userData.arms[1].rotation.x=-.25+Math.sin(clock.elapsedTime*3+1)*.18;carrierWorker.position.y=Math.abs(Math.sin(clock.elapsedTime*2.3))*.025;}
 lanternLights.forEach((light,i)=>{light.intensity=1.05+Math.sin(clock.elapsedTime*4+i*1.7)*.13;});
 automationFireTimer=Math.max(0,automationFireTimer-dt);if(doing!=='cook')setFurnacePower(automationFireTimer>0?automationFireTimer/1.1:0);
 cookerSteam.forEach(({mesh,phase})=>{const t=(clock.elapsedTime*.42+phase)%1;mesh.position.y=2.55+t*1.42;mesh.position.x=.7+Math.sin(clock.elapsedTime*1.1+phase*5)*.12;mesh.scale.setScalar(.36+t*.72);mesh.material.opacity=(1-t)*(.06+manualFurnacePower*.45);});
