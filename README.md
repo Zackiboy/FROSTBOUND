@@ -2,7 +2,7 @@
 
 **A stylised 3D winter fishing and food-stall simulator built with Three.js.**
 
-Build 2026.12.26.13 adds background cooking, cutting and serving, a Worker House for hiring staff, and one blue size-upgrade button for each machine.
+Build 2026.12.26.14 moves the Worker House onto the wooden boardwalk and pins the compact blue size-upgrade button to the bottom of the screen.
 
 Walk around a frozen riverside market, catch fish, carry ingredients between machines, cook and prepare meals, and serve a moving queue of customers. Build 2026.12.26.9 adds larger fish and plated meals, plus automatic walk-over collection at all three pickup squares.
 
