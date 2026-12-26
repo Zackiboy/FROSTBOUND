@@ -2,7 +2,7 @@
 
 **A stylised 3D winter fishing and food-stall simulator built with Three.js.**
 
-Build 2026.12.26.10 adds a physical cash collection and banking loop, plus purple upgrade squares beside stations.
+Build 2026.12.26.11 adds unlimited same-type carrying stacks and automatic cooker/cutter input boxes. Fishing remains manual.
 
 Walk around a frozen riverside market, catch fish, carry ingredients between machines, cook and prepare meals, and serve a moving queue of customers. Build 2026.12.26.9 adds larger fish and plated meals, plus automatic walk-over collection at all three pickup squares.
 
@@ -18,13 +18,14 @@ The project is a static browser game. No package installation or build step is n
 
 ## Gameplay loop
 
-1. **Fish at the pier.** Walk to the fishing spot and press `E`. Your character stands still holding the rod in both hands. Watch the float for a bite; the fish is reeled out of the water and appears in the blue square beside the rod. Walk across the blue square to collect it automatically.
-2. **Load the oven.** Walk to the cooker while carrying the fish and press `E`. The oven door opens and the fish is placed inside. A larger oven can hold more fish at once.
-3. **Cook the batch.** When the oven is loaded, press `E` at the cooker to operate the lever and ignite the furnace. Bigger cooked fish appear in the orange square beside the oven; walk across it to collect one automatically. Filling an upgraded oven to capacity starts cooking automatically.
-4. **Cut the fish.** Carry cooked fish from the orange square to the cutter and press `E` to slice it. Larger plated meals appear in the green square beside the cutter; walk across it to collect one automatically. A wide cutter can process two fish in one batch.
-5. **Serve the meal.** Carry the finished plate to the serving counter and press `E`. The plate is placed for the customer and payment appears as a cash bundle on the gold square beside the counter. Walk across the gold square to carry the cash, then return to the serving counter and press `E` to bank it. Banked cash can be spent on upgrades.
+1. **Fish at the pier.** Fishing is still manual: walk to the fishing spot and press `E`. Watch the float for a bite. Each catch appears on the blue pickup square beside the rod. You can catch as many as you like before collecting them; walk across the blue square to carry the whole raw-fish stack.
+2. **Cook automatically.** Walk the raw-fish stack into the blue input box in front of the cooker. The full stack is dropped into the machine and the oven starts cooking automatically. No `E` press or batch-size limit is needed.
+3. **Collect cooked fish.** Cooked fish appear on the orange pickup square beside the oven. Walk across it to carry the whole cooked-fish stack.
+4. **Cut automatically.** Walk the cooked-fish stack into the orange input box in front of the cutter. The cutter automatically prepares the whole stack. Finished meals appear on the green pickup square; walk across it to carry the whole meal stack.
+5. **Serve meals.** Carry enough finished meals to the serving counter and press `E` to serve the order. The game lets you carry an unlimited stack of the same type at once; the floating label shows how many are in your stack. Every fourth order asks for two meals.
+6. **Collect payment.** Customer payments build up as one cash stack on the gold square beside the counter. Walk across it to carry all waiting cash, then press `E` at the serving counter to bank it. Cash stacks have no carrying limit.
 
-You must walk between the pier, oven, cutter, serving counter, and cash square yourself. Movement pauses while fishing or operating a machine. Every fourth order asks for two portions. Purple floor squares mark station upgrades; approach a station to open its upgrade card.
+Use the purple floor squares to find upgrades. You still have to fish at the pier yourself; the cooker and cutter only process fish after you put the matching stack into their front input boxes.
 
 ## Upgrades
 
@@ -50,7 +51,7 @@ Workers operate on timed cycles rather than processing every frame. The conveyor
 | --- | --- |
 | **W A S D** | Move relative to the angled camera |
 | **Shift** | Run |
-| **E** | Fish, load/cook, cut, serve, or bank carried cash at the serving counter. Food and cash squares collect automatically when you walk over them. |
+| **E** | Fish at the pier, serve a meal, or bank carried cash at the serving counter. Pickup squares collect automatically, and machine input boxes automatically accept matching fish stacks. |
 
 The game currently expects a keyboard; dedicated touch controls are not implemented.
 
