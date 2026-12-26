@@ -2,7 +2,7 @@
 
 **A stylised 3D winter business simulator built with Three.js.**
 
-The current build adds a moving customer queue, visible order and stock tracking, timed worker automation, a working conveyor, saved progress, a faceted mountain backdrop, shoreline ice crystals, steam effects, and animated lantern lighting.
+The current build adds a visible fishing cast-and-reel sequence, a raw-fish basket, a hinged furnace with animated fire, fish moving through cooking and cutting stations, plated meal outputs, a moving customer queue, saved progress, and richer winter colours.
 
 Start with one fishing rod beside a frozen river. Catch fish, prepare meals, serve a moving line of customers, and reinvest your earnings in equipment and automation.
 
@@ -18,9 +18,9 @@ The project is a static browser game. No package installation or build step is n
 
 ## Gameplay loop
 
-1. **Fish** at the pier. You begin with exactly one starter rod.
-2. **Cook** raw fish at the cooking station.
-3. **Prepare** cooked fish at the cutting station.
+1. **Fish** at the pier. Press E to cast; watch the bobber dip, then see the fish pulled out and placed in the raw-fish basket. You begin with exactly one starter rod.
+2. **Cook** raw fish at the cooking station. Your character loads the fish into the furnace; the door closes, flames ignite, and the fish is cooked.
+3. **Prepare** cooked fish at the cutting station. The knife animates as the fish is cut, and a plated meal appears at the counter.
 4. **Serve** the customer at the counter to earn `$25` per portion.
 5. **Upgrade** your stations, hire workers, and install a conveyor belt.
 
@@ -80,11 +80,14 @@ An internet connection is required because Three.js and web fonts are loaded fro
 ## Current features
 
 - Angled, isometric 3D camera and camera-relative movement.
-- Snowy riverside environment with pine trees, lanterns, crates, barrels, snowfall, textured boardwalk, a glowing animated lagoon, a faceted mountain skyline, and translucent shoreline ice crystals.
+- Snowy riverside environment with pine trees, lanterns, crates, barrels, snowfall, textured boardwalk, brighter turquoise lagoon, a faceted mountain skyline, and translucent shoreline ice crystals.
 - Eight sculpted fish swim downstream, animate their tails and fins, and loop upstream.
 - One starter rod; the second rod appears only after the fishing upgrade is purchased.
 - Station-specific upgrade cards that appear beside the relevant station.
-- Fishing, cooking, cutting, and serving tasks with progress feedback.
+- Fishing with an animated cast, bobber bite, visible fish reeling arc, and raw fish added to a basket.
+- Cooking with a hinged furnace door, visible loading action, flame meshes, orange fire glow, and cooked fish output.
+- Cutting with an animated knife and visible plated meal output.
+- Serving removes the plated meal from the counter and completes the customer order.
 - Moving customers with a visible queue and order requirements.
 - Animated cooker steam, lantern flicker, and simple hired-worker arm animations.
 - Stock and order HUD.
