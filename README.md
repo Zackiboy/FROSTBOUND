@@ -1,1 +1,109 @@
-# FROSTBOUND\n\nA low-poly 3D winter business simulator. Build a tiny riverside food business, catch fish, prepare orders, hire workers, buy machines and expand into new snowy regions.\n\n## Run\n\nOpen `index.html` in a modern browser with an internet connection. Three.js is loaded from jsDelivr as an ES module. For local development, use a static server (for example, `python -m http.server 8000`) and open `http://localhost:8000`.\n\n## Controls\n\n- **WASD** — move\n- **Mouse** — rotate the third-person camera (click the game to capture the mouse)\n- **Shift** — run\n- **E** — interact with the nearby station\n- **Esc** — release the mouse\n\n## Current prototype\n\n- Third-person low-poly character and snowy riverside scene\n- Fishing, cooking, cutting and serving loop\n- Cash, orders and upgrade shop\n- Worker hires and conveyor automation\n- First region unlock progression\n\nThis is an early playable prototype; additional levels, richer character customisation, more detailed worker animations and save data are planned.\n
+# FROSTBOUND
+
+**A low-poly 3D winter business simulator.**
+
+Start with a tiny riverside food business in a frozen wilderness. Catch fish, prepare food, serve customers, earn money, and reinvest in upgrades and automation.
+
+> **Project status:** Early playable prototype. The Frozen River is the only fully playable region at the moment.
+
+## The gameplay
+
+Your first business is beside a frozen river. Build up your operation one order at a time:
+
+1. **Fish** — Walk to the fishing dock and catch a fish.
+2. **Cook** — Take the raw fish to the cooker.
+3. **Prepare** — Use the cutter to turn the cooked fish into a portion.
+4. **Sell** — Bring the prepared food to the serving counter to complete an order and earn **$25**.
+5. **Upgrade** — Spend your earnings on faster equipment and automation.
+
+### Upgrades and automation
+
+The prototype includes these purchase options:
+
+| Upgrade | Cost | What it does |
+| --- | ---: | --- |
+| Better fishing rod | $35 | Purchase option is present; its gameplay effect is not implemented yet. |
+| Faster cooker | $45 | Reduces the time needed to cook fish. |
+| Faster cutter | $55 | Reduces the time needed to prepare fish. |
+| Cooker worker | $90 | Automatically processes raw fish when you are not doing another task. |
+| Cutter worker | $110 | Automatically processes cooked fish when you are not doing another task. |
+| Conveyor belt | $140 | Automatically sells prepared portions. |
+
+Workers are currently represented by automation in the game logic; visible animated worker characters have not been added yet.
+
+## Controls
+
+| Key / input | Action |
+| --- | --- |
+| **W A S D** | Move |
+| **Mouse** | Rotate the third-person camera |
+| **Left-click** | Click the game to capture the mouse |
+| **Shift** | Run |
+| **E** | Interact with a nearby station |
+| **Esc** | Release the mouse |
+
+The game currently expects a keyboard and mouse. Dedicated touch controls are not implemented.
+
+## Run the game locally
+
+FROSTBOUND is a static browser game. There is no build step or package installation required.
+
+1. Download or clone this repository.
+2. Open a terminal in the project folder.
+3. Start a local web server:
+
+   ```bash
+   python -m http.server 8000
+   ```
+
+4. Open [http://localhost:8000](http://localhost:8000) in a modern browser.
+
+You can also use a local development server such as the **Live Server** extension in Visual Studio Code.
+
+**Internet connection required:** Three.js and the fonts are loaded from external CDNs.
+
+## Publish with GitHub Pages
+
+To host the game as a website:
+
+1. Open this repository on GitHub.
+2. Go to **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**.
+4. Select the **main** branch and the **/(root)** folder.
+5. Save and wait for GitHub Pages to publish the site.
+
+Once GitHub Pages is enabled and the deployment succeeds, the site should be available at:
+
+**https://zackiboy.github.io/FROSTBOUND/**
+
+## Current prototype scope
+
+### Implemented
+
+- Low-poly 3D snowy environment with a frozen river, trees, rocks, dock, and business stall.
+- Third-person character movement and mouse-controlled camera.
+- Fishing, cooking, cutting, and serving interactions.
+- Customer character, cash, order counter, and upgrade panel.
+- Faster cooking and cutting upgrades.
+- Cooker and cutter automation, plus automatic selling with the conveyor belt.
+- A Snowy Forest unlock button and basic chapter progression state.
+
+### Not implemented yet
+
+- A fully playable Snowy Forest or other additional regions.
+- New products, resources, and business systems for later levels.
+- Character selection or character customisation.
+- Visible animated worker characters.
+- Saved progress or save/load settings.
+- A working gameplay effect for the better fishing rod upgrade.
+- Dedicated mobile or touch controls.
+
+## Technology
+
+- HTML, CSS, and JavaScript
+- [Three.js](https://threejs.org/) for 3D graphics
+- Three.js loaded as an ES module from jsDelivr
+
+## Repository
+
+[View the FROSTBOUND source code on GitHub](https://github.com/Zackiboy/FROSTBOUND)
