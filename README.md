@@ -22,7 +22,7 @@ The prototype includes these purchase options:
 
 | Upgrade | Cost | What it does |
 | --- | ---: | --- |
-| Better fishing rod | $35 | Purchase option is present; its gameplay effect is not implemented yet. |
+| Better fishing rod | $35 | Improves the single starter rod and reduces fishing time. |
 | Faster cooker | $45 | Reduces the time needed to cook fish. |
 | Faster cutter | $55 | Reduces the time needed to prepare fish. |
 | Cooker worker | $90 | Automatically processes raw fish when you are not doing another task. |
@@ -39,7 +39,7 @@ Worker characters now appear beside their stations when hired. Their processing 
 | **Shift** | Run |
 | **E** | Interact with a nearby station |
 
-The game uses a fixed angled/isometric camera. It currently expects a keyboard; dedicated touch controls are not implemented.
+The game uses a fixed angled/isometric camera. Walk close to the fishing pier, cooker, cutter, serving counter, or region gate to see the upgrades attached to that location. The starter area begins with one fishing rod; buying the rod upgrade improves that same rod. The game currently expects a keyboard; dedicated touch controls are not implemented.
 
 ## Run the game locally
 
@@ -78,7 +78,10 @@ Once GitHub Pages is enabled and the deployment succeeds, the site should be ava
 ### Implemented
 
 - Stylised snowy environment with a blue animated lagoon, layered pine trees, icy shoreline, broad timber boardwalk, detailed shopfront, and decorated work stations.
-- Sculpted fish models, a more detailed winter character, customer and hireable worker avatars.
+- Sculpted fish models, a detailed winter character, customer and hireable worker avatars.
+- Station-specific upgrade cards that appear beside the relevant machine when the player walks nearby.
+- One starter fishing rod, upgraded in place rather than duplicated.
+- Procedural wood and snow textures, warm lanterns, supply crates, barrels, snowdrifts, and animated snowfall.
 - Angled isometric camera and camera-relative character movement.
 - Fishing, cooking, cutting, and serving interactions.
 - Customer character, cash, order counter, and upgrade panel.
