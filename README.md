@@ -33,16 +33,13 @@ Workers are currently represented by automation in the game logic; visible anima
 
 ## Controls
 
-| Key / input | Action |
+| Key | Action |
 | --- | --- |
-| **W A S D** | Move |
-| **Mouse** | Rotate the third-person camera |
-| **Left-click** | Click the game to capture the mouse |
+| **W A S D** | Move around the world relative to the angled camera |
 | **Shift** | Run |
 | **E** | Interact with a nearby station |
-| **Esc** | Release the mouse |
 
-The game currently expects a keyboard and mouse. Dedicated touch controls are not implemented.
+The game uses a fixed angled/isometric camera. It currently expects a keyboard; dedicated touch controls are not implemented.
 
 ## Run the game locally
 
@@ -81,7 +78,7 @@ Once GitHub Pages is enabled and the deployment succeeds, the site should be ava
 ### Implemented
 
 - Low-poly 3D snowy environment with a frozen river, trees, rocks, dock, and business stall.
-- Third-person character movement and mouse-controlled camera.
+- Angled isometric camera and camera-relative character movement.
 - Fishing, cooking, cutting, and serving interactions.
 - Customer character, cash, order counter, and upgrade panel.
 - Faster cooking and cutting upgrades.
