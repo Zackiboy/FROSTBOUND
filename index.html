@@ -618,13 +618,13 @@ function startWork(type){
  toast(type==='fish'?'Fishing… stay still and watch the float.':type==='load'?'Opening the oven and loading your fish…':type==='cook'?'Pull the lever to fire up the oven…':type==='cut'?'Slicing the fish…':'Carrying your plate to serving…');
 }
 function beginFishingAction(){
- heldRodPivot.visible=true;heldRodLine.visible=true;rodMesh.visible=false;rodReel.visible=false;rodLine.visible=false;
+ heldRodPivot.visible=true;heldRodTipLine.visible=true;rodMesh.visible=false;rodReel.visible=false;rodLine.visible=false;
  player.userData.arms[0].rotation.set(-.46,0,-.78);player.userData.arms[1].rotation.set(-.46,0,.78);
  player.updateMatrixWorld(true);rodCastStart.copy(heldRodPole.localToWorld(new THREE.Vector3(0,1.38,0)));
  rodFloat.position.copy(rodCastStart);rodFloatTop.position.set(rodCastStart.x,rodCastStart.y+.17,rodCastStart.z);activeCatchFish=null;
 }
 function updateRodLine(end){
- const line=heldRodPivot.visible?heldRodLine:rodLine,attr=line.geometry.attributes.position;let tip;
+ const line=heldRodPivot.visible?heldRodTipLine:rodLine,attr=line.geometry.attributes.position;let tip;
  if(heldRodPivot.visible){player.updateMatrixWorld(true);tip=heldRodPole.localToWorld(new THREE.Vector3(0,1.38,0));}
  else tip=rodMesh.localToWorld(new THREE.Vector3(0,1.75,0));
  attr.setXYZ(0,tip.x,tip.y,tip.z);attr.setXYZ(1,end.x,end.y,end.z);attr.needsUpdate=true;line.geometry.computeBoundingSphere();
@@ -646,7 +646,7 @@ function beginCuttingAction(){
  activeCutBatch=[];
  if(carriedItem&&carriedStage==='cooked'){activeCutFish=carriedItem;carriedItem=null;carriedStage=null;scene.attach(activeCutFish);activeCutBatch.push(activeCutFish);}
  const max=Math.min(cutterBatchCapacity(),1+cookedFishVisuals.length);
- while(activeCutBatch.length<max&&cookedFishVisuals.length){const item=cookedFishVisuals.shift();scene.remove(item);activeCutBatch.push(item);}
+ while(activeCutBatch.length<max&&cookedFishVisuals.length){const item=cookedFishVisuals.shift();activeCutBatch.push(item);}
  if(activeCutBatch.length===0){activeCutFish=null;return;}
  const board=cutter.localToWorld(new THREE.Vector3(0,2.13,.55));
  activeCutBatch.forEach((item,i)=>{item.position.set(board.x+(i-(activeCutBatch.length-1)/2)*.42,board.y+.1,board.z);item.scale.setScalar(.22);item.rotation.set(0,0,0);});
@@ -660,7 +660,7 @@ function resetWorkVisuals(){
  activeCutBatch.forEach(item=>{if(item.parent)item.parent.remove(item);});activeCutBatch=[];
  if(activeServingMeal){scene.remove(activeServingMeal);activeServingMeal=null;}if(activeCatchFish){scene.remove(activeCatchFish);activeCatchFish=null;}
  rodMesh.rotation.z=rodRestRotation;rodFloat.position.copy(rodBobHome);rodFloatTop.position.set(rodBobHome.x,rodBobHome.y+.17,rodBobHome.z);
- heldRodPivot.visible=false;heldRodLine.visible=false;rodMesh.visible=true;rodReel.visible=true;rodLine.visible=true;updateRodLine(rodBobHome);
+ heldRodPivot.visible=false;heldRodTipLine.visible=false;rodMesh.visible=true;rodReel.visible=true;rodLine.visible=true;updateRodLine(rodBobHome);
  furnaceDoor.rotation.y=0;furnaceLever.rotation.z=0;setFurnacePower(0);cutterKnife.visible=false;if(cutterExtraKnife)cutterExtraKnife.visible=false;fishingRipple.material.opacity=0;resetArmPose();
 }
 function finishWork(){
