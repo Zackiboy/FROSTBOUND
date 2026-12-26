@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FROSTBOUND — Winter Works</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{color-scheme:dark;--ice:#9cecff;--panel:rgba(10,24,39,.88);--line:rgba(190,231,255,.18)}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#a8d7e9;font-family:'DM Sans',sans-serif;color:#effaff}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.brand,.stats,.panel,.hint,.leveltag{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 12px 36px #07182755}
+.brand{padding:12px 17px;border-radius:16px}.brand b{font:700 21px 'Space Grotesk';letter-spacing:3px}.brand small{display:block;color:#9ec8dc;font-size:10px;letter-spacing:2px;margin-top:2px}
+.stats{display:flex;gap:20px;padding:12px 18px;border-radius:16px;font-weight:700}.stat small{display:block;color:#94b8ca;font-size:10px;text-transform:uppercase;letter-spacing:1px}.stat span{font-size:18px}
+.panel{position:absolute;right:20px;top:100px;width:260px;border-radius:18px;padding:16px;pointer-events:auto}.panel h3{font:700 15px 'Space Grotesk';margin:0 0 12px;letter-spacing:1px}.panel p{font-size:12px;color:#a9c5d5;line-height:1.5;margin:0 0 12px}
+button{width:100%;padding:10px 12px;margin:5px 0;border:1px solid #8edcf344;border-radius:11px;background:#19384d;color:#eafaff;font:600 12px 'DM Sans';cursor:pointer;text-align:left;transition:.15s}
+button:hover{background:#24536c;border-color:#9cecff}button:disabled{opacity:.38;cursor:not-allowed}
+button span{float:right;color:#9cecff}
+#hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:13px;background:#071a2acc;border:1px solid #a9eaff44;font-size:13px;text-align:center;min-width:280px}
+#hint b{color:#9cecff}#toast{position:absolute;top:90px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:12px;background:#102b40;border:1px solid #8edcf366;opacity:0;transition:.25s;font-weight:700;font-size:13px}
+#level{position:absolute;bottom:24px;left:20px;padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:12px}
+#progress{height:5px;background:#29495b;border-radius:5px;margin-top:7px;overflow:hidden}#bar{height:100%;width:0;background:#9cecff}
+#cross{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#e8fbff;box-shadow:0 0 8px #fff}
+#help{position:absolute;left:20px;bottom:84px;color:#e9f8ff;font-size:11px;line-height:1.8;text-shadow:0 2px 4px #123}
+@media(max-width:700px){.panel{top:auto;bottom:100px;right:12px;width:205px}.stats{gap:9px;padding:9px}.stat span{font-size:14px}.brand{padding:9px}.brand b{font-size:16px}#help{display:none}}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div class="top"><div class="brand"><b>FROSTBOUND</b><small>WINTER WORKS · CHAPTER 01</small></div><div class="stats">
+  <div class="stat"><small>Cash</small><span id="cash">$0</span></div><div class="stat"><small>Fish</small><span id="fish">0</span></div><div class="stat"><small>Orders</small><span id="orders">0</span></div>
+ </div></div>
+ <div class="panel"><h3>YOUR LITTLE BUSINESS</h3><p id="objective">Catch a fish at the river, then prepare it for your first customer.</p>
+ <button id="rod">Better fishing rod <span>$35</span></button>
+ <button id="cook">Faster cooker <span>$45</span></button>
+ <button id="cutter">Faster cutter <span>$55</span></button>
+ <button id="cookWorker">Hire cooker worker <span>$90</span></button>
+ <button id="cutWorker">Hire cutter worker <span>$110</span></button>
+ <button id="belt">Install conveyor belt <span>$140</span></button>
+ <button id="next" disabled>Unlock Snowy Forest <span>$250</span></button>
+ </div>
+ <div id="help">W A S D — Move · Mouse — Look around<br>SHIFT — Run · E — Interact · ESC — Release mouse</div>
+ <div id="hint"><b>WASD</b> to move · Walk to the river and press <b>E</b> to fish</div>
+ <div id="toast"></div><div id="level">❄ FROZEN RIVER <div id="progress"><div id="bar"></div></div></div>
+ <div id="cross"></div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xa9d7e9);scene.fog=new THREE.Fog(0xa9d7e9,32,105);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4f7ff,0x536c75,2));
+const sun=new THREE.DirectionalLight(0xfff1d5,2.4);sun.position.set(-18,28,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-38;sun.shadow.camera.right=38;sun.shadow.camera.top=38;sun.shadow.camera.bottom=-38;scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const snow=mat(0xeaf5f5),snowShade=mat(0xcbdfe5),ice=mat(0x65b9d4,.28),iceLight=mat(0xa4e8f4,.25),wood=mat(0x805d45),darkWood=mat(0x493b36),green=mat(0x315e58),pine2=mat(0x477b70),stone=mat(0x80949b),metal=mat(0x637e8c,.45),gold=mat(0xf5c86b),skin=mat(0xe7b58d),coat=mat(0x2e6e91),black=mat(0x243746);
+function box(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cone(parent,x,y,z,r,h,m,n=6){const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,n),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),snow);ground.rotation.x=-Math.PI/2;ground.position.y=-.18;ground.receiveShadow=true;scene.add(ground);
+// frozen stream
+const river=new THREE.Mesh(new THREE.BoxGeometry(9,.12,70),ice);river.position.set(-9,-.04,0);river.receiveShadow=true;scene.add(river);
+for(let i=0;i<22;i++){let x=-12+Math.random()*6,z=-32+i*3+Math.random()*2;let shard=new THREE.Mesh(new THREE.ConeGeometry(.18,.08,5),iceLight);shard.rotation.x=Math.PI/2;shard.position.set(x,.045,z);scene.add(shard)}
+// banks and stepping stones
+for(let i=0;i<18;i++){const z=-33+i*4;box(scene,-14.1,.05,z,1.4,.25,3.5,snowShade);box(scene,-3.9,.05,z,1.3,.25,3.5,snowShade)}
+// pine trees
+function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);let trunk=box(g,0,.75,0,.42,1.5,.42,wood);for(let j=0;j<3;j++)cone(g,0,1.7+j*.72,0,1.15-j*.2,2.1,pine2,j===0?6:5);g.scale.setScalar(s);return g}
+for(let i=0;i<55;i++){let x,z;if(i<28){x=(Math.random()<.5?-1:1)*(17+Math.random()*24);z=-35+Math.random()*72}else{x=12+Math.random()*32;z=-34+Math.random()*68}tree(x,z,.7+Math.random()*.65)}
+// rocks
+for(let i=0;i<30;i++){let x=(Math.random()<.5?-1:1)*(5+Math.random()*12),z=-32+Math.random()*65;let r=new THREE.Mesh(new THREE.DodecahedronGeometry(.45+Math.random()*.6,0),stone);r.position.set(x,.18,z);r.scale.y=.65;r.castShadow=true;scene.add(r)}
+// cabin / stall
+const stall=new THREE.Group();stall.position.set(5,0,0);scene.add(stall);
+box(stall,0,1.35,0,5.8,2.7,4.4,wood);box(stall,0,2.9,0,6.3,.25,4.9,darkWood);
+const roof1=box(stall,-1.45,3.55,0,3.4,.22,5.2,snowShade);roof1.rotation.z=-.45;const roof2=box(stall,1.45,3.55,0,3.4,.22,5.2,snowShade);roof2.rotation.z=.45;
+box(stall,0,1.35,-2.23,2.4,1.25,.12,darkWood);box(stall,0,1.15,-2.32,2.1,.12,.18,gold);
+box(stall,0,2.2,-2.32,2.6,.18,.2,metal);
+const sign=box(stall,0,3.1,-2.55,3.5,.65,.15,metal);
+function station(x,z,color,label){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.5,0,1.8,1,1.5,darkWood);box(g,0,1.05,0,1.65,.16,1.35,color);box(g,0,1.35,0,1.1,.45,1,metal);box(g,0,1.62,0,.7,.1,.7,gold);return g}
+const cooker=station(1,5,mat(0xd36c50),'COOKER');const cutter=station(7,5,mat(0x6e9eaa),'CUTTER');
+const counter=box(scene,4,.7,-3.1,3.8,1.4,1.1,wood);const plate=box(scene,4,1.45,-3.1,1.3,.12,.85,iceLight);
+// fishing dock
+for(let i=0;i<5;i++)box(scene,-4,.18,-5+i*1.05,2.5,.32,.9,wood);
+box(scene,-4,.42,-2.6,2.5,.16,.25,darkWood);
+// Character
+const player=new THREE.Group();scene.add(player);
+const body=box(player,0,1.15,0,.75,1.05,.42,coat);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,8,6),skin);head.position.y=1.95;head.castShadow=true;player.add(head);
+const hat= new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.22,7),mat(0xe9f4f5));hat.position.y=2.23;player.add(hat);
+const leg1=box(player,-.2,.42,0,.27,.75,.3,black),leg2=box(player,.2,.42,0,.27,.75,.3,black);
+const arm1=box(player,-.53,1.2,0,.22,.8,.24,coat),arm2=box(player,.53,1.2,0,.22,.8,.24,coat);
+player.position.set(-1,0,12);
+let yaw=0,pitch=.22,keys={},locked=false,fish=0,cash=0,orders=0,raw=0,cooked=0,cut=0,rodLevel=0,cookLevel=0,cutLevel=0,cookHire=false,cutHire=false,beltOn=false,chapter=1,progress=0,doing=null,workTimer=0,customer=null;
+const ui={cash:document.querySelector('#cash'),fish:document.querySelector('#fish'),orders:document.querySelector('#orders'),hint:document.querySelector('#hint'),toast:document.querySelector('#toast'),objective:document.querySelector('#objective'),bar:document.querySelector('#bar')};
+function update(){ui.cash.textContent='$'+cash;ui.fish.textContent=fish;ui.orders.textContent=orders;document.querySelector('#rod').disabled=cash<35||rodLevel>0;document.querySelector('#rod').innerHTML='Better fishing rod <span>$35</span>';document.querySelector('#cook').disabled=cash<45||cookLevel>0;document.querySelector('#cutter').disabled=cash<55||cutLevel>0;document.querySelector('#cookWorker').disabled=cash<90||cookHire;document.querySelector('#cutWorker').disabled=cash<110||cutHire;document.querySelector('#belt').disabled=cash<140||beltOn;document.querySelector('#next').disabled=cash<250||chapter>1;document.querySelector('#next').innerHTML=chapter===1?'Unlock Snowy Forest <span>$250</span>':'More regions coming soon';ui.objective.textContent=chapter===1?'Catch fish at the river, prepare it at the cooker and cutter, then serve customers.':'Snowy Forest unlocked! More businesses are coming soon.'}
+function toast(t){ui.toast.textContent=t;ui.toast.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>ui.toast.style.opacity=0,2200)}
+function distance(a,b){return a.position.distanceTo(b.position)}
+function nearest(){let d=99,o=null;for(const [name,obj] of [['fishing spot',dockTarget],['cooker',cooker],['cutter',cutter],['serving counter',counter]]){let q=distance(player,obj);if(q<d){d=q;o=name}}return d<3.2?o:null}
+const dockTarget=new THREE.Object3D();dockTarget.position.set(-4,0,-2.6);scene.add(dockTarget);
+function startWork(type){if(doing)return;doing=type;workTimer=0;toast(type==='fish'?'Casting your fishing rod…':type==='cook'?'Preparing fish…':type==='cut'?'Chopping the fish…':'Serving customer…')}
+function finishWork(){if(doing==='fish'){fish++;raw++;toast('You caught a fish! Take it to the cooker.')}if(doing==='cook'){raw--;cooked++;toast('Fish cooked. Move it to the cutter.')}if(doing==='cut'){cooked--;cut++;toast('Fish portion ready! Bring it to the counter.')}if(doing==='serve'){cut--;cash+=25;orders++;toast('Order delivered! +$25')}doing=null;workTimer=0;update()}
+function interact(){let n=nearest();if(!n){toast('Walk closer to a station first.');return}if(n==='fishing spot'){if(fish>=3){toast('Carry your fish to the cooker first.');return}startWork('fish')}else if(n==='cooker'){if(raw>0)startWork('cook');else toast('You need a raw fish first.')}else if(n==='cutter'){if(cooked>0)startWork('cut');else toast('Cook the fish before cutting it.')}else{if(cut>0)startWork('serve');else toast('No prepared food to sell yet.')}}
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&!e.repeat)interact()});addEventListener('keyup',e=>keys[e.code]=false);
+renderer.domElement.addEventListener('click',()=>{if(!locked)renderer.domElement.requestPointerLock()});
+document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
+document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0024;pitch=Math.max(-.05,Math.min(.8,pitch+e.movementY*.0018))}});
+function buy(id,cost,fn){if(cash<cost)return toast('Not enough money yet!');cash-=cost;fn();update();toast('Upgrade purchased!')}
+document.querySelector('#rod').onclick=()=>buy('rod',35,()=>rodLevel=1);
+document.querySelector('#cook').onclick=()=>buy('cook',45,()=>cookLevel=1);
+document.querySelector('#cutter').onclick=()=>buy('cutter',55,()=>cutLevel=1);
+document.querySelector('#cookWorker').onclick=()=>buy('worker',90,()=>cookHire=true);
+document.querySelector('#cutWorker').onclick=()=>buy('worker',110,()=>cutHire=true);
+document.querySelector('#belt').onclick=()=>buy('belt',140,()=>beltOn=true);
+document.querySelector('#next').onclick=()=>{if(cash>=250&&chapter===1){cash-=250;chapter=2;toast('Snowy Forest unlocked! New resources coming soon.');document.querySelector('#level').innerHTML='❄ SNOWY FOREST · AREA 02';update()}};
+function customerModel(){const g=new THREE.Group();let coat2=mat(0xb76b53);box(g,0,1.05,0,.65,1,.4,coat2);let h=new THREE.Mesh(new THREE.SphereGeometry(.3,8,6),skin);h.position.y=1.8;g.add(h);let scarf=box(g,0,1.45,.23,.7,.14,.12,gold);g.position.set(4,0,-8);scene.add(g);return g}
+customer=customerModel();
+let clock=new THREE.Clock();
+function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);
+let forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0),speed=keys.ShiftLeft?8:5;
+const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+player.position.addScaledVector(dir,forward*speed*dt);player.position.addScaledVector(right,side*speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-22,22);player.position.z=THREE.MathUtils.clamp(player.position.z,-34,34);
+if(forward||side){player.rotation.y=yaw+Math.PI;let swing=Math.sin(clock.elapsedTime*12)*.35;leg1.rotation.x=swing;leg2.rotation.x=-swing;arm1.rotation.x=-swing*.7;arm2.rotation.x=swing*.7}else{leg1.rotation.x=leg2.rotation.x=arm1.rotation.x=arm2.rotation.x=0}
+if(doing){workTimer+=dt;let duration=doing==='fish'?5:doing==='cook'?Math.max(2.5,6-cookLevel*2):doing==='cut'?Math.max(2,5-cutLevel*2):1.2;if((doing==='cook'&&cookHire)||(doing==='cut'&&cutHire))duration=.1;ui.bar.style.width=Math.min(100,workTimer/duration*100)+'%';if(workTimer>=duration)finishWork()}else ui.bar.style.width='0%';
+if(cookHire&&raw>0&&!doing){raw--;cooked++;}if(cutHire&&cooked>0&&!doing){cooked--;cut++}if(beltOn&&cut>0&&!doing){cut--;cash+=25;orders++;update()}
+let n=nearest();if(doing)ui.hint.innerHTML='<b>'+doing.toUpperCase()+'</b> · Stay nearby while the job finishes';else if(n)ui.hint.innerHTML='Press <b>E</b> to use '+n;else ui.hint.innerHTML='<b>WASD</b> move · Walk to the river to fish';
+const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*-7,4+pitch*3,player.position.z+Math.cos(yaw)*-7);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,1.2,player.position.z);
+customer.position.z=-8+Math.sin(clock.elapsedTime*.7)*.5;renderer.render(scene,camera)}
+update();loop();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
