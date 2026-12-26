@@ -118,8 +118,8 @@ camera.position.set(24,31,30);camera.lookAt(0,0,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.85));
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.36;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xeafaff,0x577b87,2.6));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.42;renderer.physicallyCorrectLights=true;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xeafaff,0x577b87,2.75));
 const sun=new THREE.DirectionalLight(0xffefcf,3.35);sun.position.set(-16,30,18);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;sun.shadow.bias=-.00025;scene.add(sun);
 const fillLight=new THREE.DirectionalLight(0x82dfff,1.15);fillLight.position.set(20,14,-18);scene.add(fillLight);
@@ -219,6 +219,22 @@ for(let i=0;i<30;i++){
 }
 // Layered winter pines with sculpted branches and snow caps.
 const snowCap=mat(0xf5fdff),pineDark=mat(0x17566b),pineMid=mat(0x277d82);
+// Distant faceted mountain range gives the lake a deeper winter valley backdrop.
+const mountainBase=mat(0x6f9ba9,.95),mountainShadow=mat(0x527c8c,.94),mountainSnow=mat(0xeaf8ff,.78);
+for(let i=0;i<12;i++){
+ const x=-58+i*10.5,height=8+(i%4)*2.1,radius=5.8+(i%3)*1.5,z=-48-(i%2)*4;
+ const peak=new THREE.Mesh(new THREE.ConeGeometry(radius,height,7),i%2?mountainBase:mountainShadow);
+ peak.position.set(x,height*.48,z);peak.rotation.y=(i%3)*.35;peak.castShadow=true;scene.add(peak);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(radius*.58,height*.48,7),mountainSnow);
+ cap.position.set(x,height*.78,z+.02);cap.rotation.y=peak.rotation.y;scene.add(cap);
+}
+// Tall, translucent ice crystals add brighter colour around the shoreline.
+const crystalMat=new THREE.MeshPhysicalMaterial({color:0x7ee7f7,metalness:.22,roughness:.12,transparent:true,opacity:.78,clearcoat:1,emissive:0x0b5e7a,emissiveIntensity:.16});
+for(let i=0;i<22;i++){
+ const x=i%2===0?-3.15:14.2,z=-31+Math.floor(i/2)*2.9;
+ const group=new THREE.Group();group.position.set(x,.05,z);scene.add(group);
+ for(let j=0;j<3;j++){const shard=new THREE.Mesh(new THREE.ConeGeometry(.18+j*.04,1.1+j*.42,5),crystalMat);shard.position.set((j-1)*.25,.58+j*.18,(j%2)*.12);shard.rotation.z=(j-1)*.12;shard.castShadow=true;group.add(shard);}
+}
 function tree(x,z,s=1){
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.19,.32,2.1,8),wood);trunk.position.y=1.05;trunk.castShadow=true;g.add(trunk);
@@ -256,6 +272,7 @@ function makeCrate(x,z,size=1){
  for(const x2 of [-size*.36,size*.36])box(g,x2,size*.48,size*.51,.07,size*.78,.08,plankLight);
  const brace=box(g,0,size*.5,size*.55,size*.08,size*.95,.07,darkWood);brace.rotation.z=.58;
 }
+const lanternLights=[];
 function makeLantern(x,z){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,2.7,10),darkWood);pole.position.y=1.35;pole.castShadow=true;g.add(pole);
@@ -263,7 +280,7 @@ function makeLantern(x,z){
  const glass=new THREE.Mesh(new THREE.BoxGeometry(.58,.72,.58),new THREE.MeshPhysicalMaterial({color:0xffd58b,emissive:0xffa733,emissiveIntensity:1.8,transparent:true,opacity:.82,roughness:.18,metalness:.05}));
  glass.position.y=2.48;g.add(glass);
  for(const side of [-1,1])box(g,side*.34,2.48,0,.08,.88,.72,metal);
- const light=new THREE.PointLight(0xffc16f,1.15,8,2);light.position.y=2.45;g.add(light);
+ const light=new THREE.PointLight(0xffc16f,1.15,8,2);light.position.y=2.45;g.add(light);lanternLights.push(light);
 }
 for(const [x,z] of [[-1,17],[12,17],[12,-11],[4,-20]])makeLantern(x,z);
 makeCrate(11,3,1.3);makeCrate(12.2,4.1,.9);makeCrate(9,9,1.1);
@@ -315,6 +332,12 @@ function station(x,z,color,label,sub){
 }
 const cooker=station(1,5,mat(0xd87549,.45),'COOK','HOT FISH');
 const cutter=station(7,5,mat(0x4d9eb1,.45),'PREP','FRESH CUT');
+// Soft steam drifting from the hot cooker makes the workstation feel alive.
+const cookerSteam=[];
+for(let i=0;i<6;i++){
+ const puff=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshBasicMaterial({color:0xf2fcff,transparent:true,opacity:.16,depthWrite:false}));
+ puff.position.set(.7,2.55+i*.18,.25);puff.scale.set(.75,1.2,.75);cooker.add(puff);cookerSteam.push({mesh:puff,phase:i/6});
+}
 const counter=new THREE.Group();counter.position.set(4,0,-3.1);scene.add(counter);
 box(counter,0,.72,0,4.2,1.28,1.45,wood);box(counter,0,1.4,0,4.4,.18,1.58,plankLight);
 for(let x=-1.6;x<=1.6;x+=.8)box(counter,x,.2,.45,.12,.42,.12,darkWood);
@@ -515,10 +538,12 @@ if(move.lengthSq()>0){
 }else{leg1.rotation.x=leg2.rotation.x=arm1.rotation.x=arm2.rotation.x=0}
 player.position.x=THREE.MathUtils.clamp(player.position.x,-21,18);
 player.position.z=THREE.MathUtils.clamp(player.position.z,-33,33);
-if(doing){workTimer+=dt;let duration=doing==='fish'?(rodLevel?3.4:5):doing==='cook'?Math.max(2.5,6-cookLevel*2):doing==='cut'?Math.max(2,5-cutLevel*2):1.2;if((doing==='cook'&&cookHire)||(doing==='cut'&&cutHire))duration=.1;ui.bar.style.width=Math.min(100,workTimer/duration*100)+'%';if(workTimer>=duration)finishWork()}else ui.bar.style.width='0%';
+if(doing){workTimer+=dt;let duration=doing==='fish'?(rodLevel?3.4:5):doing==='cook'?Math.max(2.5,6-cookLevel*2):doing==='cut'?Math.max(2,5-cutLevel*2):1.2;ui.bar.style.width=Math.min(100,workTimer/duration*100)+'%';if(workTimer>=duration)finishWork()}else ui.bar.style.width='0%';
 processAutomation(dt);updateCustomerQueue(dt);
-if(cookHire)cookerWorker.rotation.y=Math.sin(clock.elapsedTime*1.2)*.12;
-if(cutHire)cutterWorker.rotation.y=Math.sin(clock.elapsedTime*1.1+1)*.12;
+if(cookHire){cookerWorker.rotation.y=Math.sin(clock.elapsedTime*1.2)*.12;cookerWorker.userData.arms[0].rotation.x=Math.sin(clock.elapsedTime*3.1)*.18;cookerWorker.userData.arms[1].rotation.x=-.24+Math.sin(clock.elapsedTime*3.1+1)*.12;}
+if(cutHire){cutterWorker.rotation.y=Math.sin(clock.elapsedTime*1.1+1)*.12;cutterWorker.userData.arms[0].rotation.x=-.22+Math.sin(clock.elapsedTime*3.8)*.2;cutterWorker.userData.arms[1].rotation.x=.18+Math.sin(clock.elapsedTime*3.8+1)*.16;}
+lanternLights.forEach((light,i)=>{light.intensity=1.05+Math.sin(clock.elapsedTime*4+i*1.7)*.13;});
+cookerSteam.forEach(({mesh,phase})=>{const t=(clock.elapsedTime*.42+phase)%1;mesh.position.y=2.55+t*1.42;mesh.position.x=.7+Math.sin(clock.elapsedTime*1.1+phase*5)*.12;mesh.scale.setScalar(.36+t*.72);mesh.material.opacity=(1-t)*.18;});
 conveyorRollers.forEach(r=>r.rotation.z+=dt*3.5);conveyorItems.forEach((item,i)=>{item.position.x=-1.25+((clock.elapsedTime*.62+i*.88)%2.55);item.position.y=1.83+Math.sin(clock.elapsedTime*4+i)*.025;});
 let n=nearest();
 if(doing)ui.hint.innerHTML='<b>'+doing.toUpperCase()+'</b> · Working…';
