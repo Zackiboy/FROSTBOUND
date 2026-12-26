@@ -606,7 +606,7 @@ function distance(a,b){return a.position.distanceTo(b.position)}
 function nearest(){
  for(const [name,pad] of [['fish pickup zone',fishingPickupPad],['cooked fish pickup zone',cookerPickupPad],['meal pickup zone',cutterPickupPad]]){
   const dx=player.position.x-pad.center.x,dz=player.position.z-pad.center.z;
-  if(Math.hypot(dx,dz)<1.12)return name;
+  if(Math.abs(dx)<1.08&&Math.abs(dz)<1.08)return name;
  }
  let d=99,o=null;
  for(const [name,obj] of [['fishing spot',dockTarget],['cooker',cooker],['cutter',cutter],['serving counter',counter]]){const q=distance(player,obj);if(q<d){d=q;o=name;}}
