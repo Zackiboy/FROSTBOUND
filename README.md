@@ -2,6 +2,8 @@
 
 **A stylised 3D winter fishing and food-stall simulator built with Three.js.**
 
+Build 2026.12.26.10 adds a physical cash collection and banking loop, plus purple upgrade squares beside stations.
+
 Walk around a frozen riverside market, catch fish, carry ingredients between machines, cook and prepare meals, and serve a moving queue of customers. Build 2026.12.26.9 adds larger fish and plated meals, plus automatic walk-over collection at all three pickup squares.
 
 > **Project status:** Early playable prototype. Frozen River is the playable region; Snowy Forest is still an unlock placeholder.
@@ -20,9 +22,9 @@ The project is a static browser game. No package installation or build step is n
 2. **Load the oven.** Walk to the cooker while carrying the fish and press `E`. The oven door opens and the fish is placed inside. A larger oven can hold more fish at once.
 3. **Cook the batch.** When the oven is loaded, press `E` at the cooker to operate the lever and ignite the furnace. Bigger cooked fish appear in the orange square beside the oven; walk across it to collect one automatically. Filling an upgraded oven to capacity starts cooking automatically.
 4. **Cut the fish.** Carry cooked fish from the orange square to the cutter and press `E` to slice it. Larger plated meals appear in the green square beside the cutter; walk across it to collect one automatically. A wide cutter can process two fish in one batch.
-5. **Serve the meal.** Carry the finished plate to the serving counter and press `E`. The plate is placed for the customer; completed orders pay `$25` per portion.
+5. **Serve the meal.** Carry the finished plate to the serving counter and press `E`. The plate is placed for the customer and payment appears as a cash bundle on the gold square beside the counter. Walk across the gold square to carry the cash, then return to the serving counter and press `E` to bank it. Banked cash can be spent on upgrades.
 
-You must walk between the pier, oven, cutter, and serving counter yourself. Movement pauses while fishing or operating a machine. Every fourth order asks for two portions.
+You must walk between the pier, oven, cutter, serving counter, and cash square yourself. Movement pauses while fishing or operating a machine. Every fourth order asks for two portions. Purple floor squares mark station upgrades; approach a station to open its upgrade card.
 
 ## Upgrades
 
@@ -48,7 +50,7 @@ Workers operate on timed cycles rather than processing every frame. The conveyor
 | --- | --- |
 | **W A S D** | Move relative to the angled camera |
 | **Shift** | Run |
-| **E** | Fish, load/cook, cut, or serve at the nearby station. Pickup squares collect food automatically when you walk over them. |
+| **E** | Fish, load/cook, cut, serve, or bank carried cash at the serving counter. Food and cash squares collect automatically when you walk over them. |
 
 The game currently expects a keyboard; dedicated touch controls are not implemented.
 
