@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="frostbound-build" content="2026.12.26.7">
+<meta name="frostbound-build" content="2026.12.26.8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -419,6 +419,30 @@ const rods=[{rod:rodMesh,float:rodFloat,baseZ:-8.3}];
 const rodRestRotation=-.43,rodBobHome=rodBob.clone(),rodCastStart=new THREE.Vector3();
 let activeCatchFish=null,activeOvenFish=null,activeCutFish=null,activeServingMeal=null,fishingCurve=null,cookingStartPosition=null,manualFurnacePower=0,automationFireTimer=0,servingStartPosition=null,activeCutBatch=[];
 const rawFishVisuals=[],cookedFishVisuals=[],readyMealVisuals=[],ovenLoadedVisuals=[];let fishingRipple=null,gaitPhase=0;
+function createPickupPad(x,z,color,title,subtitle){
+ const root=new THREE.Group();root.position.set(x,0,z);scene.add(root);
+ const frameMat=new THREE.MeshStandardMaterial({color,roughness:.28,metalness:.22,emissive:color,emissiveIntensity:.62});
+ const tileMat=new THREE.MeshStandardMaterial({color,roughness:.42,metalness:.08,transparent:true,opacity:.17,emissive:color,emissiveIntensity:.28,depthWrite:false});
+ box(root,0,.125,0,2.12,.055,2.12,tileMat);
+ const rails=[];
+ rails.push(box(root,0,.205,-1.04,2.12,.07,.075,frameMat));
+ rails.push(box(root,0,.205,1.04,2.12,.07,.075,frameMat));
+ rails.push(box(root,-1.04,.205,0,.075,.07,2.12,frameMat));
+ rails.push(box(root,1.04,.205,0,.075,.07,2.12,frameMat));
+ const cornerLights=[];
+ for(const px of [-1,1])for(const pz of [-1,1]){
+  const beacon=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),new THREE.MeshBasicMaterial({color}));
+  beacon.position.set(px,.36,pz);root.add(beacon);cornerLights.push(beacon);
+ }
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.82,.48),new THREE.MeshBasicMaterial({map:makeSignTexture(title,subtitle,'#173e53','#f9d47d'),transparent:true,toneMapped:false,depthWrite:false}));
+ sign.position.set(0,1.02,1.06);root.add(sign);
+ const pulse=new THREE.PointLight(color,.45,3.4,2);pulse.position.set(0,.6,0);root.add(pulse);
+ return {root,center:new THREE.Vector3(x,0,z),frameMat,tileMat,rails,cornerLights,pulse};
+}
+const fishingPickupPad=createPickupPad(-1.45,-10.35,0x55d9ff,'FISH PICKUP','STAND HERE + E');
+const cookerPickupPad=createPickupPad(3.25,5.15,0xffad55,'COOKED FISH','STAND HERE + E');
+const cutterPickupPad=createPickupPad(9.25,5.15,0x72efad,'READY MEALS','STAND HERE + E');
+const pickupPads=[fishingPickupPad,cookerPickupPad,cutterPickupPad];
 const rawBasket=new THREE.Group();rawBasket.position.set(-1.45,0,-10.35);scene.add(rawBasket);
 box(rawBasket,0,.34,0,1.35,.68,1.25,darkWood);box(rawBasket,0,.7,0,1.18,.08,1.08,plankLight);
 for(const x of [-.58,.58])box(rawBasket,x,.62,0,.09,.35,1.12,wood);
@@ -495,10 +519,15 @@ function createReadyMeal(index){
  meal.position.set(3.45+(index%2)*.55,1.66,-3.1+Math.floor(index/2)*.34);scene.add(meal);return meal;
 }
 function arrangeStockVisuals(){
- rawFishVisuals.forEach((f,i)=>{f.position.set(-1.78+(i%2)*.5,.94+Math.floor(i/2)*.12,-10.35+Math.floor(i/2)*.22);f.rotation.y=0;});
+ const arrangeInPad=(item,i,pad,height,scale,spacing=.62)=>{
+  const col=i%2,row=Math.floor(i/2);
+  item.position.set(pad.center.x+(col?1:-1)*spacing*.5,height,pad.center.z+(row-.5)*.5);
+  item.rotation.set(0,(i%2)*.25,0);item.scale.setScalar(scale);
+ };
+ rawFishVisuals.forEach((f,i)=>arrangeInPad(f,i,fishingPickupPad,.36,.25,.72));
  ovenLoadedVisuals.forEach((f,i)=>{f.position.copy(cooker.localToWorld(new THREE.Vector3((i%2)*.18-.09,1.5,1.22)));f.scale.setScalar(.17);f.rotation.y=0;});
- cookedFishVisuals.forEach((f,i)=>{f.position.set(6.65+(i%2)*.48,2.2+Math.floor(i/2)*.08,5.45+Math.floor(i/2)*.18);f.rotation.y=0;});
- readyMealVisuals.forEach((m,i)=>{m.position.set(3.45+(i%2)*.55,1.66,-3.1+Math.floor(i/2)*.34);});
+ cookedFishVisuals.forEach((f,i)=>arrangeInPad(f,i,cookerPickupPad,.39,.23,.72));
+ readyMealVisuals.forEach((m,i)=>{const col=i%2,row=Math.floor(i/2);m.position.set(cutterPickupPad.center.x+(col?1:-1)*.36,.27,cutterPickupPad.center.z+(row-.5)*.5);m.rotation.set(0,0,0);});
 }
 function rebuildStockVisuals(){
  for(const arr of [rawFishVisuals,cookedFishVisuals,readyMealVisuals,ovenLoadedVisuals]){for(const o of arr)scene.remove(o);arr.length=0;}
@@ -573,7 +602,15 @@ function update(){
 
 function toast(t){ui.toast.textContent=t;ui.toast.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>ui.toast.style.opacity=0,2200)}
 function distance(a,b){return a.position.distanceTo(b.position)}
-function nearest(){let d=99,o=null;for(const [name,obj] of [['fishing spot',dockTarget],['cooker',cooker],['cutter',cutter],['serving counter',counter]]){let q=distance(player,obj);if(q<d){d=q;o=name}}return d<3.2?o:null}
+function nearest(){
+ for(const [name,pad] of [['fish pickup zone',fishingPickupPad],['cooked fish pickup zone',cookerPickupPad],['meal pickup zone',cutterPickupPad]]){
+  const dx=player.position.x-pad.center.x,dz=player.position.z-pad.center.z;
+  if(Math.hypot(dx,dz)<1.12)return name;
+ }
+ let d=99,o=null;
+ for(const [name,obj] of [['fishing spot',dockTarget],['cooker',cooker],['cutter',cutter],['serving counter',counter]]){const q=distance(player,obj);if(q<d){d=q;o=name;}}
+ return d<3.2?o:null;
+}
 const dockTarget=new THREE.Object3D();dockTarget.position.set(-1.4,0,-8.3);scene.add(dockTarget);
 const regionGate=new THREE.Group();regionGate.position.set(12,0,-17);scene.add(regionGate);
 box(regionGate,0,1.65,0,.35,3.3,.35,darkWood);
@@ -665,20 +702,49 @@ function resetWorkVisuals(){
 }
 function finishWork(){
  const finished=doing;doing=null;workTimer=0;ui.bar.style.width='0%';let cookNow=false;
- if(finished==='fish'){fish++;raw++;const fishItem=activeCatchFish||createStockFish('raw');activeCatchFish=null;carryItem(fishItem,'raw');toast('Fish landed! Carry it to the oven.');}
+ if(finished==='fish'){
+  fish++;raw++;
+  const fishItem=activeCatchFish||createStockFish('raw');activeCatchFish=null;
+  rawFishVisuals.push(fishItem);arrangeStockVisuals();
+  toast('Fish ready in the blue pickup square. Stand inside and press E to collect it.');
+ }
  else if(finished==='load'&&activeOvenFish){raw=Math.max(0,raw-1);ovenLoaded++;activeOvenFish.position.copy(cooker.localToWorld(new THREE.Vector3(0,1.52,1.22)));activeOvenFish.rotation.set(0,0,0);activeOvenFish.scale.setScalar(.17);ovenLoadedVisuals.push(activeOvenFish);activeOvenFish=null;arrangeStockVisuals();cookNow=ovenLoaded>=ovenCapacity();toast(cookNow?'Oven full! Starting the cooking cycle.':'Fish loaded '+ovenLoaded+'/'+ovenCapacity()+'. Catch another or press E at the oven to cook.');}
- else if(finished==='cook'&&ovenLoaded>0){const batch=ovenLoaded;ovenLoadedVisuals.forEach(item=>scene.remove(item));ovenLoadedVisuals.length=0;ovenLoaded=0;cooked+=batch;fish=Math.max(0,fish-batch);carryItem(createStockFish('cooked'),'cooked');for(let i=1;i<batch;i++)addStockFish('cooked');toast(batch+' fish cooked! Carry one to the cutter.');}
- else if(finished==='cut'&&activeCutBatch.length>0){const batch=activeCutBatch.length;cooked=Math.max(0,cooked-batch);cut+=batch;activeCutBatch.forEach((item,i)=>{if(item.parent)item.parent.remove(item);const meal=createReadyMeal(readyMealVisuals.length+i);if(i===0)carryItem(meal,'meal');else readyMealVisuals.push(meal);});activeCutBatch=[];activeCutFish=null;arrangeStockVisuals();toast(batch+' fish portion'+(batch===1?'':'s')+' prepared! Carry the meal to serving.');}
+ else if(finished==='cook'&&ovenLoaded>0){
+  const batch=ovenLoaded;ovenLoadedVisuals.forEach(item=>scene.remove(item));ovenLoadedVisuals.length=0;ovenLoaded=0;
+  cooked+=batch;fish=Math.max(0,fish-batch);
+  for(let i=0;i<batch;i++)addStockFish('cooked');
+  toast(batch+' cooked fish waiting in the orange pickup square. Stand inside and press E.');
+ }
+ else if(finished==='cut'&&activeCutBatch.length>0){
+  const batch=activeCutBatch.length;cooked=Math.max(0,cooked-batch);cut+=batch;
+  activeCutBatch.forEach(item=>{if(item.parent)item.parent.remove(item);});
+  activeCutBatch=[];activeCutFish=null;
+  for(let i=0;i<batch;i++)readyMealVisuals.push(createReadyMeal(readyMealVisuals.length));
+  arrangeStockVisuals();toast(batch+' ready meal'+(batch===1?'':'s')+' waiting in the green pickup square. Stand inside and press E.');
+ }
  else if(finished==='serve'){if(activeServingMeal){activeServingMeal.position.copy(counter.localToWorld(new THREE.Vector3(-.15,1.72,.05)));activeServingMeal.rotation.set(0,0,0);readyMealVisuals.push(activeServingMeal);activeServingMeal=null;arrangeStockVisuals();}if(queueReady()&&cut>=orderNeed()&&readyMealVisuals.length>=orderNeed())deliverOrder();else if(cut>0)toast('Meal plated. Prepare the rest of the order, then serve.');else toast('No prepared meals to serve.');}
  resetWorkVisuals();update();if(cookNow)startWork('cook');
 }
 
+function collectFromPickupPad(kind){
+ let item=null,stage='';
+ if(kind==='raw'&&rawFishVisuals.length){item=rawFishVisuals.shift();stage='raw';}
+ else if(kind==='cooked'&&cookedFishVisuals.length){item=cookedFishVisuals.shift();stage='cooked';}
+ else if(kind==='meal'&&readyMealVisuals.length){item=readyMealVisuals.shift();stage='meal';}
+ if(!item){toast(kind==='raw'?'No raw fish waiting here.':kind==='cooked'?'No cooked fish waiting here.':'No ready meals waiting here.');return false;}
+ carryItem(item,stage);arrangeStockVisuals();update();
+ toast(kind==='raw'?'Collected raw fish. Carry it to the oven.':kind==='cooked'?'Collected cooked fish. Carry it to the cutter.':'Collected a finished plate. Carry it to serving.');
+ return true;
+}
 function interact(){
- const n=nearest();if(!n){toast('Walk closer to a station first.');return;}if(doing){toast('Finish the current task first.');return;}
+ const n=nearest();if(!n){toast('Walk closer to a station or pickup square first.');return;}if(doing){toast('Finish the current task first.');return;}
+ if(n==='fish pickup zone'){collectFromPickupPad('raw');return;}
+ if(n==='cooked fish pickup zone'){collectFromPickupPad('cooked');return;}
+ if(n==='meal pickup zone'){collectFromPickupPad('meal');return;}
  if(n==='fishing spot'){if(carriedStage){toast('Your hands are full. Take the fish to the oven first.');return;}if(raw>=3){toast('Your fish basket is full.');return;}startWork('fish');}
- else if(n==='cooker'){if(carriedStage==='raw')startWork('load');else if(ovenLoaded>0)startWork('cook');else if(carriedStage)toast('Take the item to its next station first.');else toast('Catch a fish and carry it here. Then load the oven.');}
- else if(n==='cutter'){if(carriedStage==='cooked')startWork('cut');else if(cookedFishVisuals.length>0){const item=cookedFishVisuals.shift();carryItem(item,'cooked');arrangeStockVisuals();update();toast('Picked up cooked fish. Press E again to slice it.');}else if(carriedStage)toast('Take the item to its next station first.');else toast('Cook a fish first, then bring it here.');}
- else if(n==='serving counter'){if(carriedStage==='meal')startWork('serve');else if(queueReady()&&cut>=orderNeed()&&readyMealVisuals.length>=orderNeed())startWork('serve');else if(!queueReady())toast('Your customer is still walking up.');else toast('Bring a finished plate here to serve the order.');}
+ else if(n==='cooker'){if(carriedStage==='raw')startWork('load');else if(ovenLoaded>0)startWork('cook');else if(carriedStage)toast('Take the item to its next station first.');else if(rawFishVisuals.length>0)toast('Collect raw fish from the blue square beside the pier first.');else toast('Catch a fish and bring it to the oven.');}
+ else if(n==='cutter'){if(carriedStage==='cooked')startWork('cut');else if(cookedFishVisuals.length>0)toast('Collect cooked fish from the orange square beside the oven first.');else if(carriedStage)toast('Take the item to its next station first.');else toast('Cook a fish first, then collect it from the orange square.');}
+ else if(n==='serving counter'){if(carriedStage==='meal')startWork('serve');else if(queueReady()&&cut>=orderNeed()&&readyMealVisuals.length>=orderNeed())startWork('serve');else if(!queueReady())toast('Your customer is still walking up.');else if(readyMealVisuals.length>0)toast('Collect your prepared meal from the green square beside the cutter.');else toast('Bring a finished plate here to serve the order.');}
 }
 
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&!e.repeat)interact()});
@@ -756,7 +822,10 @@ cookerSteam.forEach(({mesh,phase})=>{const t=(clock.elapsedTime*.42+phase)%1;mes
 conveyorRollers.forEach(r=>r.rotation.z+=dt*3.5);conveyorItems.forEach((item,i)=>{item.position.x=-1.25+((clock.elapsedTime*.62+i*.88)%2.55);item.position.y=1.83+Math.sin(clock.elapsedTime*4+i)*.025;});
 let n=nearest();
 if(doing)ui.hint.innerHTML='<b>'+doing.toUpperCase()+'</b> · Stay in place…';
-else if(n)ui.hint.innerHTML='Press <b>E</b> to use '+n;
+else if(n==='fish pickup zone')ui.hint.innerHTML='Stand in the blue square · Press <b>E</b> to collect fish';
+ else if(n==='cooked fish pickup zone')ui.hint.innerHTML='Stand in the orange square · Press <b>E</b> to collect cooked fish';
+ else if(n==='meal pickup zone')ui.hint.innerHTML='Stand in the green square · Press <b>E</b> to collect meals';
+ else if(n)ui.hint.innerHTML='Press <b>E</b> to use '+n;
 else ui.hint.innerHTML='<b>WASD</b> move · <b>E</b> interact · <b>SHIFT</b> run';
 // Keep the player in the lower-middle of the screen, like an isometric tycoon game.
 const focus=new THREE.Vector3(player.position.x+2.2,0,player.position.z-2.3);
@@ -774,6 +843,14 @@ lagoonFish.forEach((f,i)=>{
   swim.pectorals.forEach((fin,j)=>{fin.rotation.x=Math.sin(phase*5.8+j*Math.PI)*.18;});
 });
 rods.forEach((r,i)=>{r.float.position.y=.035+Math.sin(clock.elapsedTime*2.2+i)*.055;});
+ pickupPads.forEach((pad,i)=>{
+  const hasItems=i===0?rawFishVisuals.length>0:i===1?cookedFishVisuals.length>0:readyMealVisuals.length>0;
+  const pulse=.78+.22*Math.sin(clock.elapsedTime*4.5+i*.8);
+  pad.frameMat.emissiveIntensity=hasItems?.85+pulse*.65:.22;
+  pad.tileMat.opacity=hasItems?.22+pulse*.09:.09;
+  pad.pulse.intensity=hasItems?1.1+pulse*.9:.16;
+  pad.cornerLights.forEach(light=>{light.scale.setScalar(hasItems?1+pulse*.35:.65);light.material.opacity=hasItems?1:.45;});
+ });
 if(carriedItem){carriedItem.rotation.z=(carriedStage==='meal'?0:-.12)+Math.sin(clock.elapsedTime*5)*.025;carriedItem.position.y=(carriedStage==='meal'?1.02:1.08)+Math.sin(clock.elapsedTime*7)*.018;}
 const snowArray=snowGeometry.attributes.position.array;
 for(let i=0;i<snowCount;i++){
