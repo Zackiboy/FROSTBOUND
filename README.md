@@ -2,7 +2,7 @@
 
 **A stylised 3D winter fishing and food-stall simulator built with Three.js.**
 
-Build 2026.12.26.11 adds unlimited same-type carrying stacks and automatic cooker/cutter input boxes. Fishing remains manual.
+Build 2026.12.26.13 adds background cooking, cutting and serving, a Worker House for hiring staff, and one blue size-upgrade button for each machine.
 
 Walk around a frozen riverside market, catch fish, carry ingredients between machines, cook and prepare meals, and serve a moving queue of customers. Build 2026.12.26.9 adds larger fish and plated meals, plus automatic walk-over collection at all three pickup squares.
 
@@ -22,28 +22,29 @@ The project is a static browser game. No package installation or build step is n
 2. **Cook automatically.** Walk the raw-fish stack into the blue input box in front of the cooker. The full stack is dropped into the machine and the oven starts cooking automatically. No `E` press or batch-size limit is needed.
 3. **Collect cooked fish.** Cooked fish appear on the orange pickup square beside the oven. Walk across it to carry the whole cooked-fish stack.
 4. **Cut automatically.** Walk the cooked-fish stack into the orange input box in front of the cutter. The cutter automatically prepares the whole stack. Finished meals appear on the green pickup square; walk across it to carry the whole meal stack.
-5. **Serve meals.** Carry enough finished meals to the serving counter and press `E` to serve the order. The game lets you carry an unlimited stack of the same type at once; the floating label shows how many are in your stack. Every fourth order asks for two meals.
+5. **Serve meals.** Carry enough finished meals to the serving counter and press `E`. The serving animation continues while you walk away, and the customer receives the order when it reaches the counter. Every fourth order asks for two meals.
 6. **Collect payment.** Customer payments build up as one cash stack on the gold square beside the counter. Walk across it to carry all waiting cash, then press `E` at the serving counter to bank it. Cash stacks have no carrying limit.
 
-Use the purple floor squares to find upgrades. You still have to fish at the pier yourself; the cooker and cutter only process fish after you put the matching stack into their front input boxes.
+Cooking and cutting continue in the background after you load a machine, so you can walk to the other station or serve customers while it works. Visit the blue-roofed Worker House to hire a cooker worker ($90) or cutter worker ($110). A blue **Upgrade Size** button appears beside the oven or cutter when you walk nearby. Fishing remains manual.
 
-## Upgrades
+## Staff and size upgrades
 
-Upgrade cards appear beside the station they belong to when you walk nearby.
+Visit the **Worker House** and press `E` to hire staff:
 
-| Upgrade | Cost | Effect |
+| Worker | Cost | Effect |
 | --- | ---: | --- |
-| Better fishing rod | $35 | Improves fishing and adds a second rod. |
-| Faster cooker | $45 | Reduces manual cook time. |
-| Cooker worker | $90 | Automatically cooks available raw stock. |
-| Wider oven | $160 | Adds a second chamber; holds 2 fish per batch. |
-| Large oven expansion | $320 | Adds a third chamber; holds 3 fish per batch. |
-| Faster cutter | $55 | Reduces manual preparation time. |
-| Cutter worker | $110 | Automatically prepares available cooked stock. |
-| Wide cutter | $130 | Adds a second cutting position and processes 2 fish per batch. |
-| Conveyor belt | $140 | Automatically delivers eligible completed orders when a customer is waiting. |
+| Cooker worker | $90 | Automatically cooks raw fish from the pickup stock. |
+| Cutter worker | $110 | Automatically prepares cooked fish from the pickup stock. |
 
-Workers operate on timed cycles rather than processing every frame. The conveyor only completes an order when enough prepared portions are available on the serving counter.
+Walk near the oven or cutter to reveal its single blue **Upgrade Size** button.
+
+| Machine | Cost | Effect |
+| --- | ---: | --- |
+| Oven size 1 | $160 | Adds a second oven chamber. |
+| Oven size 2 | $320 | Adds a third oven chamber. |
+| Cutter size | $130 | Expands the cutting station with a wider prep surface and extra blade. |
+
+There are no station upgrade cards or purple upgrade pads. The oven, cutter and serving animations run independently while the player moves around the market.
 
 ## Controls
 
@@ -89,16 +90,16 @@ An internet connection is required because Three.js and web fonts are loaded fro
 - Customers and hired workers use the same detailed character model; the customer queue walks and animates.
 - Detailed fish models with eyes, fins, gills, scales, and moving tails.
 - Fish swim down the lagoon and the starter float bobs while fishing.
-- One starter rod; the second rod appears only after the fishing upgrade is purchased.
+- One fishing rod is available from the start.
 - Player-held fishing rod, stationary casting, bite animation, visible fish reeling arc, and fish carried in the player's hands.
 - Separate oven loading and cooking actions, hinged door, animated lever, fire, glow, and steam.
 - Oven expansion with 2-fish and 3-fish batch capacities.
 - Cooked fish carried to the cutting board; animated knife and optional dual-position cutter upgrade.
 - Finished meals carried to the serving counter and placed for customers.
-- Moving customer queue, one- and two-portion orders, stock HUD, and station-specific upgrade cards.
-- Timed cooker and cutter worker automation and a conveyor that fulfils eligible orders.
+- Moving customer queue, one- and two-portion orders, stock HUD, and non-blocking serving animations.
+- A dedicated Worker House where cooker and cutter staff can be hired.
 - Local save and restore for cash, stock, orders, upgrades, worker hires, and machine contents.
-- Snowy Forest unlock placeholder.
+- One blue size-upgrade button near the oven and cutter.
 
 ## Planned work
 
