@@ -1,49 +1,59 @@
 # FROSTBOUND
 
-**A stylised 3D winter business simulator with an angled, isometric camera.**
+**A stylised 3D winter business simulator built with Three.js.**
 
-Start with a tiny riverside food business in a frozen wilderness. Catch fish, prepare food, serve customers, earn money, and reinvest in upgrades and automation.
+Start with one fishing rod beside a frozen river. Catch fish, prepare meals, serve a moving line of customers, and reinvest your earnings in equipment and automation.
 
-> **Project status:** Early playable prototype. The Frozen River is the only fully playable region at the moment.
+> **Project status:** Early playable prototype. Frozen River is the only fully playable region; later regions are still planned.
 
-## The gameplay
+## Play
 
-Your first business is beside a frozen river. Build up your operation one order at a time:
+When GitHub Pages is enabled for the `main` branch and `/(root)` folder, the game is available at:
 
-1. **Fish** — Walk to the fishing dock and catch a fish.
-2. **Cook** — Take the raw fish to the cooker.
-3. **Prepare** — Use the cutter to turn the cooked fish into a portion.
-4. **Sell** — Bring the prepared food to the serving counter to complete an order and earn **$25**.
-5. **Upgrade** — Spend your earnings on faster equipment and automation.
+**https://zackiboy.github.io/FROSTBOUND/**
 
-### Upgrades and automation
+The project is a static browser game. No package installation or build step is needed.
 
-The prototype includes these purchase options:
+## Gameplay loop
 
-| Upgrade | Cost | What it does |
+1. **Fish** at the pier. You begin with exactly one starter rod.
+2. **Cook** raw fish at the cooking station.
+3. **Prepare** cooked fish at the cutting station.
+4. **Serve** the customer at the counter to earn `$25` per portion.
+5. **Upgrade** your stations, hire workers, and install a conveyor belt.
+
+Customers walk toward the counter in a queue. The order panel shows the next order and your current raw, cooked, and ready stock. Every fourth order asks for two portions.
+
+## Upgrades
+
+Upgrade cards appear beside the station they belong to when you walk nearby.
+
+| Upgrade | Cost | Effect |
 | --- | ---: | --- |
-| Better fishing rod | $35 | Speeds up fishing and unlocks a second rod at the pier. |
-| Faster cooker | $45 | Reduces the time needed to cook fish. |
-| Faster cutter | $55 | Reduces the time needed to prepare fish. |
-| Cooker worker | $90 | Automatically processes raw fish when you are not doing another task. |
-| Cutter worker | $110 | Automatically processes cooked fish when you are not doing another task. |
-| Conveyor belt | $140 | Automatically sells prepared portions. |
+| Better fishing rod | $35 | Speeds up fishing and adds a second rod. |
+| Faster cooker | $45 | Reduces manual cooking time. |
+| Cooker worker | $90 | Automatically cooks one fish at a time. |
+| Faster cutter | $55 | Reduces manual preparation time. |
+| Cutter worker | $110 | Automatically prepares one portion at a time. |
+| Conveyor belt | $140 | Automatically delivers completed orders when a customer is waiting. |
 
-Worker characters now appear beside their stations when hired. Their processing is automated, with simple idle movement.
+Workers operate on timed cycles rather than processing every frame. The conveyor only completes a real customer order when enough prepared portions are available.
 
 ## Controls
 
 | Key | Action |
 | --- | --- |
-| **W A S D** | Move around the world relative to the angled camera |
+| **W A S D** | Move relative to the angled camera |
 | **Shift** | Run |
-| **E** | Interact with a nearby station |
+| **E** | Use a nearby fishing or work station |
 
-The game uses a fixed angled/isometric camera. Walk close to the fishing pier, cooker, cutter, serving counter, or region gate to see the upgrades attached to that location. The starter area begins with exactly one fishing rod. Buying the rod upgrade speeds up fishing and unlocks a second rod. Fish swim downstream through the lagoon and loop back to the upstream end. The game currently expects a keyboard; dedicated touch controls are not implemented.
+The game currently expects a keyboard; dedicated touch controls are not implemented.
 
-## Run the game locally
+## Progress saving
 
-FROSTBOUND is a static browser game. There is no build step or package installation required.
+Cash, inventory, completed orders, purchased upgrades, hired workers, and the conveyor purchase are saved in the browser's local storage. Progress is stored on the device and browser where you play; it is not synced across devices.
+
+## Run locally
 
 1. Download or clone this repository.
 2. Open a terminal in the project folder.
@@ -55,57 +65,46 @@ FROSTBOUND is a static browser game. There is no build step or package installat
 
 4. Open [http://localhost:8000](http://localhost:8000) in a modern browser.
 
-You can also use a local development server such as the **Live Server** extension in Visual Studio Code.
-
-**Internet connection required:** Three.js and the fonts are loaded from external CDNs.
+An internet connection is required because Three.js and web fonts are loaded from external CDNs.
 
 ## Publish with GitHub Pages
-
-To host the game as a website:
 
 1. Open this repository on GitHub.
 2. Go to **Settings → Pages**.
 3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Select the **main** branch and the **/(root)** folder.
-5. Save and wait for GitHub Pages to publish the site.
+4. Select the **main** branch and **/(root)** folder.
+5. Save and allow GitHub Pages to deploy.
 
-Once GitHub Pages is enabled and the deployment succeeds, the site should be available at:
+## Current features
 
-**https://zackiboy.github.io/FROSTBOUND/**
+- Angled, isometric 3D camera and camera-relative movement.
+- Snowy riverside environment with pine trees, lanterns, crates, barrels, snowfall, textured boardwalk, and a glowing animated lagoon.
+- Eight sculpted fish swim downstream, animate their tails and fins, and loop upstream.
+- One starter rod; the second rod appears only after the fishing upgrade is purchased.
+- Station-specific upgrade cards that appear beside the relevant station.
+- Fishing, cooking, cutting, and serving tasks with progress feedback.
+- Moving customers with a visible queue and order requirements.
+- Stock and order HUD.
+- Timed cooker and cutter worker automation.
+- Animated conveyor belt that automatically fulfils eligible customer orders.
+- Local save and restore for cash, stock, orders, and upgrades.
+- Snowy Forest unlock placeholder.
 
-## Current prototype scope
+## Planned work
 
-### Implemented
-
-- Stylised snowy environment with a blue animated lagoon, layered pine trees, icy shoreline, broad timber boardwalk, detailed shopfront, and decorated work stations.
-- Sculpted fish models, a detailed winter character, customer and hireable worker avatars.
-- Station-specific upgrade cards that appear beside the relevant machine when the player walks nearby.
-- One fishing rod at the start; a second rod appears only after purchasing the fishing-rod upgrade.
-- A school of fish swims downstream through the lake, with tail and fin movement, then loops back upstream.
-- Procedural wood and snow textures, warm lanterns, supply crates, barrels, snowdrifts, and animated snowfall.
-- Angled isometric camera and camera-relative character movement.
-- Fishing, cooking, cutting, and serving interactions.
-- Customer character, cash, order counter, and upgrade panel.
-- Faster cooking and cutting upgrades.
-- Cooker and cutter automation, plus automatic selling with the conveyor belt.
-- A Snowy Forest unlock button and basic chapter progression state.
-
-### Not implemented yet
-
-- A fully playable Snowy Forest or other additional regions.
-- New products, resources, and business systems for later levels.
-- Character selection or character customisation.
-- Advanced worker animations and detailed character customisation.
-- Saved progress or save/load settings.
-
-- Dedicated mobile or touch controls.
+- A fully playable Snowy Forest and more distinct regions.
+- New products, resources, machinery, and progression for each region.
+- Character selection and customisation.
+- More detailed worker animations and customer behaviours.
+- More varied customer orders and additional upgrade paths.
+- Dedicated mobile controls.
 
 ## Technology
 
 - HTML, CSS, and JavaScript
-- [Three.js](https://threejs.org/) for 3D graphics
-- Three.js loaded as an ES module from jsDelivr
+- [Three.js](https://threejs.org/) 0.160.0
+- ES modules served from jsDelivr
 
 ## Repository
 
-[View the FROSTBOUND source code on GitHub](https://github.com/Zackiboy/FROSTBOUND)
+[View the FROSTBOUND source code](https://github.com/Zackiboy/FROSTBOUND)
