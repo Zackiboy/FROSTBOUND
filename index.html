@@ -56,6 +56,18 @@ button span{color:#ffe09a}
 #help{padding:10px 13px;border-radius:13px;background:rgba(11,54,79,.72);border:1px solid rgba(255,255,255,.2);text-shadow:none}
 #toast{background:#fff;color:#17445c;border:1px solid #c4e3ef;box-shadow:0 10px 32px #16435c33}
 #cross{display:none}
+.upgrade-card{display:none;position:fixed;z-index:20;width:264px;padding:14px;border:1px solid rgba(255,255,255,.95);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(219,243,251,.97));color:#123f57;box-shadow:0 18px 48px rgba(3,45,70,.3),inset 0 1px 0 #fff;transform:translate(14px,-50%);pointer-events:auto}
+.upgrade-card:after{content:"";position:absolute;left:-7px;top:50%;width:13px;height:13px;background:#effaff;border-left:1px solid #c6e4ef;border-bottom:1px solid #c6e4ef;transform:translateY(-50%) rotate(45deg)}
+.upgrade-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:9px;letter-spacing:1.7px;font-weight:900;color:#52839a}
+.upgrade-live{padding:4px 7px;border-radius:99px;background:#d8f4e9;color:#24845f;font-size:8px;letter-spacing:1px}
+.upgrade-set{display:none}.upgrade-set.active{display:block}
+.upgrade-set h3{margin:0 0 5px;font:800 18px 'Space Grotesk';color:#103f5a}
+.upgrade-set p{margin:0 0 10px;font-size:11px;line-height:1.4;color:#527588}
+.upgrade-card button{width:100%;margin:4px 0;padding:10px 11px;border-radius:12px;background:linear-gradient(135deg,#146d91,#0b4d70);font-size:11px}
+.upgrade-card button span{color:#ffe3a2}
+.upgrade-card button:disabled{background:#9ab5c1;color:#edf6f8;opacity:.88}
+.upgrade-card button:disabled span{color:#f5fbfd}
+@media(max-width:700px){.upgrade-card{width:220px;padding:11px;transform:translate(8px,-50%)}.upgrade-set h3{font-size:15px}.upgrade-set p{font-size:10px}#help{display:none}}
 @media(max-width:700px){
   .panel{top:auto;bottom:92px;right:10px;width:min(230px,58vw);max-height:48vh;overflow:auto}
   .panel button{padding:9px 10px;font-size:11px}
@@ -72,14 +84,13 @@ button span{color:#ffe09a}
  <div class="top"><div class="brand"><b>FROSTBOUND</b><small>WINTER WORKS · CHAPTER 01</small></div><div class="stats">
   <div class="stat"><small>Cash</small><span id="cash">$0</span></div><div class="stat"><small>Fish</small><span id="fish">0</span></div><div class="stat"><small>Orders</small><span id="orders">0</span></div>
  </div></div>
- <div class="panel"><h3>YOUR LITTLE BUSINESS</h3><p id="objective">Catch a fish at the river, then prepare it for your first customer.</p>
- <button id="rod">Better fishing rod <span>$35</span></button>
- <button id="cook">Faster cooker <span>$45</span></button>
- <button id="cutter">Faster cutter <span>$55</span></button>
- <button id="cookWorker">Hire cooker worker <span>$90</span></button>
- <button id="cutWorker">Hire cutter worker <span>$110</span></button>
- <button id="belt">Install conveyor belt <span>$140</span></button>
- <button id="next" disabled>Unlock Snowy Forest <span>$250</span></button>
+ <div id="upgradeCard" class="upgrade-card" aria-live="polite">
+  <div class="upgrade-card-top"><span id="upgradeTag">STATION UPGRADES</span><span class="upgrade-live">NEARBY</span></div>
+  <section class="upgrade-set" id="upgrade-rod"><h3>Fishing pier</h3><p>Improve your starter rod. The same rod gets upgraded in place.</p><button id="rod">Better fishing rod <span>$35</span></button></section>
+  <section class="upgrade-set" id="upgrade-cooker"><h3>Cooking station</h3><p>Cook orders faster or hire a worker for this machine.</p><button id="cook">Faster cooker <span>$45</span></button><button id="cookWorker">Hire cooker worker <span>$90</span></button></section>
+  <section class="upgrade-set" id="upgrade-cutter"><h3>Cutting station</h3><p>Prepare portions faster or hire a worker for this machine.</p><button id="cutter">Faster cutter <span>$55</span></button><button id="cutWorker">Hire cutter worker <span>$110</span></button></section>
+  <section class="upgrade-set" id="upgrade-counter"><h3>Serving counter</h3><p>Connect a conveyor to automatically deliver prepared portions.</p><button id="belt">Install conveyor belt <span>$140</span></button></section>
+  <section class="upgrade-set" id="upgrade-gate"><h3>Expand your business</h3><p>Unlock the next snowy region and start a new business.</p><button id="next" disabled>Unlock Snowy Forest <span>$250</span></button></section>
  </div>
  <div id="help">W A S D — Move around<br>SHIFT — Run · E — Interact</div>
  <div id="hint"><b>WASD</b> move · Walk to the fishing pier and press <b>E</b></div>
@@ -222,22 +233,20 @@ box(counter,0,.72,0,4.2,1.28,1.45,wood);box(counter,0,1.4,0,4.4,.18,1.58,plankLi
 for(let x=-1.6;x<=1.6;x+=.8)box(counter,x,.2,.45,.12,.42,.12,darkWood);
 const plate=box(counter,0,1.54,0,1.6,.08,.95,iceLight);
 for(let x of [-1.6,1.6])box(counter,x,1.72,-.05,.1,.5,.12,gold);
-// Decorative fishing rods along the pier, with taut lines and bright bobbers.
-const rods=[];
-for(let i=0;i<5;i++){
-  const z=-13+i*6.2;
-  const holder=box(scene,-2.45,.33,z,.38,.42,.38,darkWood);
-  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.045,.095,3.35,9),mat(0xf29a42,.42));
-  rod.position.set(-3.65,1.42,z-.48);rod.rotation.z=.82;rod.castShadow=true;scene.add(rod);
-  const tip=new THREE.Vector3(-4.95,2.72,z-1.35);
-  const bob=new THREE.Vector3(-7.1,.035,z+1.05);
-  const lineGeom=new THREE.BufferGeometry().setFromPoints([tip,bob]);
-  scene.add(new THREE.Line(lineGeom,new THREE.LineBasicMaterial({color:0xe8fbff,transparent:true,opacity:.9})));
-  const float=new THREE.Mesh(new THREE.SphereGeometry(.22,12,8),coral);float.position.copy(bob);float.castShadow=true;scene.add(float);
-  const floatTop=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),mat(0xfff6dc));floatTop.position.set(bob.x,bob.y+.17,bob.z);scene.add(floatTop);
-  rods.push({rod,float,baseZ:z});
-}
-// Fish models swim through the clear lagoon.
+// One starter rod on the pier. Buying the rod upgrade improves this exact rod in place.
+const rodStand=box(scene,-1.75,.42,-8.3,.5,.62,.5,darkWood);
+const rodMesh=new THREE.Mesh(new THREE.CylinderGeometry(.045,.09,3.5,12),mat(0xe99b48,.3));
+rodMesh.position.set(-2.55,1.48,-8.3);rodMesh.rotation.z=-.43;rodMesh.castShadow=true;scene.add(rodMesh);
+const rodReel=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.16,16),metal);
+rodReel.rotation.x=Math.PI/2;rodReel.position.set(-2.25,1.03,-8.3);scene.add(rodReel);
+const rodTip=new THREE.Vector3(-3.28,3.04,-8.3),rodBob=new THREE.Vector3(-6.1,.02,-7.6);
+const rodLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([rodTip,rodBob]),new THREE.LineBasicMaterial({color:0xf0fbff,transparent:true,opacity:.95}));
+scene.add(rodLine);
+const rodFloat=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),coral);rodFloat.position.copy(rodBob);rodFloat.castShadow=true;scene.add(rodFloat);
+const rodFloatTop=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),mat(0xfff6dc));rodFloatTop.position.set(rodBob.x,.17,rodBob.z);scene.add(rodFloatTop);
+const rods=[{rod:rodMesh,float:rodFloat,baseZ:-8.3}];
+let rodUpgradeAccent=null;
+// Fish models swim through the clear lagoon.// Fish models swim through the clear lagoon.
 function makeFish(x,z,scale=1,tint=0xd9f5ff){
   const group=new THREE.Group(),silver=mat(tint,.24),bellyMat=mat(0xf1fbff,.32),finMat=mat(0x397da4,.34);
   const body=new THREE.Mesh(new THREE.SphereGeometry(.92,28,20),silver);
@@ -293,11 +302,54 @@ const {legs:[leg1,leg2],arms:[arm1,arm2]}=player.userData;
 player.position.set(-1,0,12);
 let keys={},fish=0,cash=0,orders=0,raw=0,cooked=0,cut=0,rodLevel=0,cookLevel=0,cutLevel=0,cookHire=false,cutHire=false,beltOn=false,chapter=1,progress=0,doing=null,workTimer=0,customer=null;
 const ui={cash:document.querySelector('#cash'),fish:document.querySelector('#fish'),orders:document.querySelector('#orders'),hint:document.querySelector('#hint'),toast:document.querySelector('#toast'),objective:document.querySelector('#objective'),bar:document.querySelector('#bar')};
-function update(){ui.cash.textContent='$'+cash;ui.fish.textContent=fish;ui.orders.textContent=orders;document.querySelector('#rod').disabled=cash<35||rodLevel>0;document.querySelector('#rod').innerHTML='Better fishing rod <span>$35</span>';document.querySelector('#cook').disabled=cash<45||cookLevel>0;document.querySelector('#cutter').disabled=cash<55||cutLevel>0;document.querySelector('#cookWorker').disabled=cash<90||cookHire;document.querySelector('#cutWorker').disabled=cash<110||cutHire;document.querySelector('#belt').disabled=cash<140||beltOn;document.querySelector('#next').disabled=cash<250||chapter>1;document.querySelector('#next').innerHTML=chapter===1?'Unlock Snowy Forest <span>$250</span>':'More regions coming soon';ui.objective.textContent=chapter===1?'Catch fish at the river, prepare it at the cooker and cutter, then serve customers.':'Snowy Forest unlocked! More businesses are coming soon.'}
+function update(){
+ ui.cash.textContent='$'+cash;ui.fish.textContent=fish;ui.orders.textContent=orders;
+ const rodButton=document.querySelector('#rod'),cookButton=document.querySelector('#cook'),cutterButton=document.querySelector('#cutter');
+ const cookWorkerButton=document.querySelector('#cookWorker'),cutWorkerButton=document.querySelector('#cutWorker');
+ const beltButton=document.querySelector('#belt'),nextButton=document.querySelector('#next');
+ rodButton.disabled=cash<35||rodLevel>0;rodButton.innerHTML=rodLevel?'Improved rod <span>OWNED</span>':'Better fishing rod <span>$35</span>';
+ cookButton.disabled=cash<45||cookLevel>0;cookButton.innerHTML=cookLevel?'Faster cooker <span>OWNED</span>':'Faster cooker <span>$45</span>';
+ cutterButton.disabled=cash<55||cutLevel>0;cutterButton.innerHTML=cutLevel?'Faster cutter <span>OWNED</span>':'Faster cutter <span>$55</span>';
+ cookWorkerButton.disabled=cash<90||cookHire;cookWorkerButton.innerHTML=cookHire?'Cooker worker <span>HIRED</span>':'Hire cooker worker <span>$90</span>';
+ cutWorkerButton.disabled=cash<110||cutHire;cutWorkerButton.innerHTML=cutHire?'Cutter worker <span>HIRED</span>':'Hire cutter worker <span>$110</span>';
+ beltButton.disabled=cash<140||beltOn;beltButton.innerHTML=beltOn?'Conveyor belt <span>INSTALLED</span>':'Install conveyor belt <span>$140</span>';
+ nextButton.disabled=cash<250||chapter>1;nextButton.innerHTML=chapter===1?'Unlock Snowy Forest <span>$250</span>':'Snowy Forest <span>UNLOCKED</span>';
+ ui.objective.textContent=chapter===1?'Catch fish at the pier, prepare it at each station, and serve customers.':'Snowy Forest unlocked! More businesses are coming soon.';
+}
 function toast(t){ui.toast.textContent=t;ui.toast.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>ui.toast.style.opacity=0,2200)}
 function distance(a,b){return a.position.distanceTo(b.position)}
 function nearest(){let d=99,o=null;for(const [name,obj] of [['fishing spot',dockTarget],['cooker',cooker],['cutter',cutter],['serving counter',counter]]){let q=distance(player,obj);if(q<d){d=q;o=name}}return d<3.2?o:null}
-const dockTarget=new THREE.Object3D();dockTarget.position.set(-4,0,-2.6);scene.add(dockTarget);
+const dockTarget=new THREE.Object3D();dockTarget.position.set(-1.4,0,-8.3);scene.add(dockTarget);
+const regionGate=new THREE.Group();regionGate.position.set(12,0,-17);scene.add(regionGate);
+box(regionGate,0,1.65,0,.35,3.3,.35,darkWood);
+box(regionGate,0,3.05,0,3.2,1.1,.22,plankLight);
+const gateText=new THREE.Mesh(new THREE.PlaneGeometry(2.85,.78),new THREE.MeshBasicMaterial({map:makeSignTexture('NEXT REGION','SNOWY FOREST','#164d68','#ffe0a0'),toneMapped:false}));
+gateText.position.set(0,3.05,-.13);regionGate.add(gateText);
+const upgradeCard=document.querySelector('#upgradeCard'),upgradeTag=document.querySelector('#upgradeTag');
+const upgradeSets=[...document.querySelectorAll('.upgrade-set')];
+const upgradeTargets=[
+ {key:'rod',object:dockTarget,range:6.5,tag:'FISHING PIER',offset:new THREE.Vector3(0,3.7,0)},
+ {key:'cooker',object:cooker,range:6.3,tag:'COOKING STATION',offset:new THREE.Vector3(0,3.4,0)},
+ {key:'cutter',object:cutter,range:6.3,tag:'CUTTING STATION',offset:new THREE.Vector3(0,3.4,0)},
+ {key:'counter',object:counter,range:6.3,tag:'SERVING COUNTER',offset:new THREE.Vector3(0,3.1,0)},
+ {key:'gate',object:regionGate,range:6.8,tag:'REGION GATE',offset:new THREE.Vector3(0,4.1,0)}
+];
+let activeUpgradeKey='';
+function setUpgradeCard(){
+ let best=null,bestDistance=Infinity;
+ for(const target of upgradeTargets){const d=distance(player,target.object);if(d<target.range&&d<bestDistance){best=target;bestDistance=d;}}
+ if(!best){upgradeCard.style.display='none';activeUpgradeKey='';return;}
+ upgradeCard.style.display='block';
+ if(activeUpgradeKey!==best.key){
+  activeUpgradeKey=best.key;upgradeTag.textContent=best.tag;
+  upgradeSets.forEach(section=>section.classList.toggle('active',section.id==='upgrade-'+best.key));
+ }
+ const projected=best.object.position.clone().add(best.offset).project(camera);
+ const sx=(projected.x*.5+.5)*innerWidth,sy=(-projected.y*.5+.5)*innerHeight;
+ const width=innerWidth<700?220:264;
+ upgradeCard.style.left=Math.max(8,Math.min(innerWidth-width-10,sx+18))+'px';
+ upgradeCard.style.top=Math.max(105,Math.min(innerHeight-145,sy))+'px';
+}
 function startWork(type){if(doing)return;doing=type;workTimer=0;toast(type==='fish'?'Casting your fishing rod…':type==='cook'?'Preparing fish…':type==='cut'?'Chopping the fish…':'Serving customer…')}
 function finishWork(){if(doing==='fish'){fish++;raw++;toast('You caught a fish! Take it to the cooker.')}if(doing==='cook'){raw--;fish--;cooked++;toast('Fish cooked. Move it to the cutter.')}if(doing==='cut'){cooked--;cut++;toast('Fish portion ready! Bring it to the counter.')}if(doing==='serve'){cut--;cash+=25;orders++;toast('Order delivered! +$25')}doing=null;workTimer=0;update()}
 function interact(){let n=nearest();if(!n){toast('Walk closer to a station first.');return}if(n==='fishing spot'){if(fish>=3){toast('Carry your fish to the cooker first.');return}startWork('fish')}else if(n==='cooker'){if(raw>0)startWork('cook');else toast('You need a raw fish first.')}else if(n==='cutter'){if(cooked>0)startWork('cut');else toast('Cook the fish before cutting it.')}else{if(cut>0)startWork('serve');else toast('No prepared food to sell yet.')}}
@@ -305,7 +357,12 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&!e.repeat)i
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>keys={});
 function buy(id,cost,fn){if(cash<cost)return toast('Not enough money yet!');cash-=cost;fn();update();toast('Upgrade purchased!')}
-document.querySelector('#rod').onclick=()=>buy('rod',35,()=>rodLevel=1);
+document.querySelector('#rod').onclick=()=>buy('rod',35,()=>{
+ rodLevel=1;rodMesh.material=mat(0x36c4cb,.22);rodMesh.scale.set(1.14,1.08,1.14);
+ rodReel.material=mat(0xffd16d,.22);
+ rodUpgradeAccent=new THREE.Mesh(new THREE.TorusGeometry(.12,.04,8,18),mat(0xffd16d,.22));
+ rodUpgradeAccent.position.copy(rodReel.position);rodUpgradeAccent.rotation.x=Math.PI/2;scene.add(rodUpgradeAccent);
+});
 document.querySelector('#cook').onclick=()=>buy('cook',45,()=>cookLevel=1);
 document.querySelector('#cutter').onclick=()=>buy('cutter',55,()=>cutLevel=1);
 document.querySelector('#cookWorker').onclick=()=>buy('worker',90,()=>{cookHire=true;cookerWorker.visible=true;});
@@ -334,7 +391,7 @@ if(move.lengthSq()>0){
 }else{leg1.rotation.x=leg2.rotation.x=arm1.rotation.x=arm2.rotation.x=0}
 player.position.x=THREE.MathUtils.clamp(player.position.x,-21,18);
 player.position.z=THREE.MathUtils.clamp(player.position.z,-33,33);
-if(doing){workTimer+=dt;let duration=doing==='fish'?5:doing==='cook'?Math.max(2.5,6-cookLevel*2):doing==='cut'?Math.max(2,5-cutLevel*2):1.2;if((doing==='cook'&&cookHire)||(doing==='cut'&&cutHire))duration=.1;ui.bar.style.width=Math.min(100,workTimer/duration*100)+'%';if(workTimer>=duration)finishWork()}else ui.bar.style.width='0%';
+if(doing){workTimer+=dt;let duration=doing==='fish'?(rodLevel?3.4:5):doing==='cook'?Math.max(2.5,6-cookLevel*2):doing==='cut'?Math.max(2,5-cutLevel*2):1.2;if((doing==='cook'&&cookHire)||(doing==='cut'&&cutHire))duration=.1;ui.bar.style.width=Math.min(100,workTimer/duration*100)+'%';if(workTimer>=duration)finishWork()}else ui.bar.style.width='0%';
 if(cookHire&&raw>0&&!doing){raw--;cooked++;}if(cutHire&&cooked>0&&!doing){cooked--;cut++}if(beltOn&&cut>0&&!doing){cut--;cash+=25;orders++;update()}
 if(cookHire)cookerWorker.rotation.y=Math.sin(clock.elapsedTime*1.2)*.12;
 if(cutHire)cutterWorker.rotation.y=Math.sin(clock.elapsedTime*1.1+1)*.12;
@@ -345,7 +402,7 @@ else ui.hint.innerHTML='<b>WASD</b> move · <b>E</b> interact · <b>SHIFT</b> ru
 // Keep the player in the lower-middle of the screen, like an isometric tycoon game.
 const focus=new THREE.Vector3(player.position.x+2.2,0,player.position.z-2.3);
 const desired=focus.clone().add(new THREE.Vector3(23,30,29));
-camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(focus);
+camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(focus);setUpgradeCard();
 // Animate the swimming fish, subtle bobber movement, and drifting surface glints.
 lagoonFish.forEach((f,i)=>{
   f.position.z+=Math.sin(clock.elapsedTime*.48+i*1.7)*.002;
