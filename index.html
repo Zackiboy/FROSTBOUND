@@ -23,6 +23,48 @@ button span{float:right;color:#9cecff}
 #cross{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#e8fbff;box-shadow:0 0 8px #fff}
 #help{position:absolute;left:20px;bottom:84px;color:#e9f8ff;font-size:11px;line-height:1.8;text-shadow:0 2px 4px #123}
 @media(max-width:700px){.panel{top:auto;bottom:100px;right:12px;width:205px}.stats{gap:9px;padding:9px}.stat span{font-size:14px}.brand{padding:9px}.brand b{font-size:16px}#help{display:none}}
+ 
+/* FROSTBOUND art direction: bright, polished winter tycoon interface */
+:root{--panel:rgba(244,251,255,.94);--line:rgba(26,105,145,.2);--ice:#087eae}
+.brand,.stats,.panel,#level,#hint{
+  background:var(--panel);border:1px solid var(--line);
+  box-shadow:0 16px 42px rgba(9,54,82,.2);
+  backdrop-filter:blur(18px);color:#123b54;
+}
+.brand b{color:#124b6a;text-shadow:0 2px 0 rgba(255,255,255,.7)}
+.brand small,.stat small{color:#477b93}
+.stats{color:#123b54}
+.stat span{color:#075f8a}
+.panel{border-radius:22px;border:1px solid rgba(255,255,255,.9);padding:18px}
+.panel h3{color:#124b6a}
+.panel p{color:#3f687e}
+button{
+  padding:12px 13px;margin:6px 0;border-radius:13px;
+  border:1px solid rgba(20,105,145,.22);
+  background:linear-gradient(135deg,#176b91,#104b70);
+  color:#f5fcff;font:700 12px 'DM Sans';
+  box-shadow:0 5px 0 rgba(5,50,75,.16),0 8px 18px rgba(10,70,100,.12);
+}
+button:hover{background:linear-gradient(135deg,#258eb5,#17658f);transform:translateY(-1px)}
+button:disabled{opacity:.43;box-shadow:none;transform:none}
+button span{color:#ffe09a}
+#hint{color:#17445c;border-radius:16px;font-weight:700}
+#hint b{color:#087eae}
+#level{color:#17445c;font-weight:800}
+#progress{background:#d2e8f0}
+#bar{background:linear-gradient(90deg,#39b8da,#087eae)}
+#help{padding:10px 13px;border-radius:13px;background:rgba(11,54,79,.72);border:1px solid rgba(255,255,255,.2);text-shadow:none}
+#toast{background:#fff;color:#17445c;border:1px solid #c4e3ef;box-shadow:0 10px 32px #16435c33}
+#cross{display:none}
+@media(max-width:700px){
+  .panel{top:auto;bottom:92px;right:10px;width:min(230px,58vw);max-height:48vh;overflow:auto}
+  .panel button{padding:9px 10px;font-size:11px}
+  .stats{gap:8px;padding:9px 11px}
+  .brand{padding:10px 12px}
+  #hint{bottom:18px;min-width:0;max-width:90vw}
+  #level{bottom:70px;left:10px}
+}
+
 </style>
 </head>
 <body>
@@ -83,7 +125,7 @@ const waterMaterial=new THREE.ShaderMaterial({
       color+=vec3(.15,.4,.48)*sparkle*.48;
       float edge=min(min(vUv.x,1.0-vUv.x),min(vUv.y,1.0-vUv.y));
       color=mix(color,vec3(.78,.96,1.0),(1.0-smoothstep(0.0,.035,edge))*.62);
-      gl_FragColor=vec4(color,.97);
+      gl_FragColor=vec4(color,.72);
     }`
 });
 const river=new THREE.Mesh(new THREE.PlaneGeometry(15.7,69,72,220),waterMaterial);
