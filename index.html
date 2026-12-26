@@ -716,7 +716,8 @@ function update(){
  const ovenCost=ovenLevel===0?160:320;ovenButton.disabled=cash<ovenCost||ovenLevel>=2;ovenButton.innerHTML=ovenLevel===0?'Expand oven · 2 fish <span>$160</span>':ovenLevel===1?'Add third chamber <span>$320</span>':'Large oven <span>3 SLOTS</span>';
  cutterSizeButton.disabled=cash<130||cutterSizeLevel>0;cutterSizeButton.innerHTML=cutterSizeLevel?'Wide cutter <span>2 FISH/BATCH</span>':'Wider cutter · 2 fish <span>$130</span>';
  nextButton.disabled=cash<250||chapter>1;nextButton.innerHTML=chapter===1?'Unlock Snowy Forest <span>$250</span>':'Snowy Forest <span>UNLOCKED</span>';
- if(carriedStage==='raw')ui.objective.textContent='Carrying ×'+carriedCount+' raw fish. Walk into the blue box in front of the cooker.';
+ if(carriedStage==='cash')ui.objective.textContent='Carrying $'+carriedCash+'. Press E at the serving counter to bank it.';
+ else if(carriedStage==='raw')ui.objective.textContent='Carrying ×'+carriedCount+' raw fish. Walk into the blue box in front of the cooker.';
  else if(ovenLoaded>0)ui.objective.textContent='The cooker is automatically preparing '+ovenLoaded+' fish.';
  else if(carriedStage==='cooked')ui.objective.textContent='Carrying ×'+carriedCount+' cooked fish. Walk into the orange box in front of the cutter.';
  else if(cutterLoaded>0)ui.objective.textContent='The cutter is automatically preparing '+cutterLoaded+' fish.';
@@ -978,11 +979,11 @@ function deliverOrder(fromCarry=false){
  cut-=need;pendingCash+=need*25;refreshCashPickupVisual();orders++;advanceCustomerQueue();toast('Order delivered! $'+(need*25)+' payment is waiting on the gold cash square.');update();saveGame();return true;
 }
 
-function saveGame(){try{localStorage.setItem('frostbound-save-v4',JSON.stringify({cash,pendingCash,carriedCash,carriedCount,fish,orders,raw,cooked,cut,rodLevel,cookLevel,cutLevel,cookHire,cutHire,beltOn,chapter,carriedStage,ovenLevel,cutterSizeLevel,ovenLoaded,cutterLoaded}));}catch(e){console.warn('Save unavailable',e);}}
+function saveGame(){try{localStorage.setItem('frostbound-save-v4',JSON.stringify({cash,pendingCash,carriedCash,carriedCount,fish,orders,raw,cooked,cut,rodLevel,cookLevel,cutLevel,cookHire,cutHire,beltOn,chapter,carriedStage,ovenLevel,cutterSizeLevel,ovenLoaded,cutterLoaded,activeCutCount}));}catch(e){console.warn('Save unavailable',e);}}
 function restoreGame(){
  try{
   const d=JSON.parse(localStorage.getItem('frostbound-save-v4')||localStorage.getItem('frostbound-save-v3')||'null');if(!d)return;
-  cash=Math.max(0,Number(d.cash)||0);pendingCash=Math.max(0,Number(d.pendingCash)||0);carriedCash=Math.max(0,Number(d.carriedCash)||0);carriedCount=Math.max(0,Number(d.carriedCount)||0);cutterLoaded=Math.max(0,Number(d.cutterLoaded)||0);fish=Math.max(0,Number(d.fish)||0);orders=Math.max(0,Number(d.orders)||0);raw=Math.max(0,Number(d.raw)||0);cooked=Math.max(0,Number(d.cooked)||0);cut=Math.max(0,Number(d.cut)||0);
+  cash=Math.max(0,Number(d.cash)||0);pendingCash=Math.max(0,Number(d.pendingCash)||0);carriedCash=Math.max(0,Number(d.carriedCash)||0);carriedCount=Math.max(0,Number(d.carriedCount)||0);cutterLoaded=Math.max(0,Number(d.cutterLoaded)||0)+Math.max(0,Number(d.activeCutCount)||0);activeCutCount=0;fish=Math.max(0,Number(d.fish)||0);orders=Math.max(0,Number(d.orders)||0);raw=Math.max(0,Number(d.raw)||0);cooked=Math.max(0,Number(d.cooked)||0);cut=Math.max(0,Number(d.cut)||0);
   rodLevel=d.rodLevel?1:0;cookLevel=d.cookLevel?1:0;cutLevel=d.cutLevel?1:0;cookHire=!!d.cookHire;cutHire=!!d.cutHire;beltOn=!!d.beltOn;chapter=d.chapter===2?2:1;
   ovenLevel=Math.max(0,Math.min(2,Number(d.ovenLevel)||0));cutterSizeLevel=d.cutterSizeLevel?1:0;ovenLoaded=Math.max(0,Number(d.ovenLoaded)||0);
   carriedStage=['raw','cooked','meal','cash'].includes(d.carriedStage)?d.carriedStage:null;if(carriedStage!=='cash')carriedCash=0;if(carriedStage==='cash')carriedCount=0;
