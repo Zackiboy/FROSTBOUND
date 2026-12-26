@@ -423,12 +423,12 @@ function createPickupPad(x,z,color,title,subtitle){
  const root=new THREE.Group();root.position.set(x,0,z);scene.add(root);
  const frameMat=new THREE.MeshStandardMaterial({color,roughness:.28,metalness:.22,emissive:color,emissiveIntensity:.62});
  const tileMat=new THREE.MeshStandardMaterial({color,roughness:.42,metalness:.08,transparent:true,opacity:.17,emissive:color,emissiveIntensity:.28,depthWrite:false});
- box(root,0,.125,0,2.12,.055,2.12,tileMat);
+ box(root,0,.22,0,2.12,.035,2.12,tileMat);
  const rails=[];
- rails.push(box(root,0,.205,-1.04,2.12,.07,.075,frameMat));
- rails.push(box(root,0,.205,1.04,2.12,.07,.075,frameMat));
- rails.push(box(root,-1.04,.205,0,.075,.07,2.12,frameMat));
- rails.push(box(root,1.04,.205,0,.075,.07,2.12,frameMat));
+ rails.push(box(root,0,.245,-1.04,2.12,.07,.075,frameMat));
+ rails.push(box(root,0,.245,1.04,2.12,.07,.075,frameMat));
+ rails.push(box(root,-1.04,.245,0,.075,.07,2.12,frameMat));
+ rails.push(box(root,1.04,.245,0,.075,.07,2.12,frameMat));
  const cornerLights=[];
  for(const px of [-1,1])for(const pz of [-1,1]){
   const beacon=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),new THREE.MeshBasicMaterial({color}));
@@ -447,6 +447,7 @@ const rawBasket=new THREE.Group();rawBasket.position.set(-1.45,0,-10.35);scene.a
 box(rawBasket,0,.34,0,1.35,.68,1.25,darkWood);box(rawBasket,0,.7,0,1.18,.08,1.08,plankLight);
 for(const x of [-.58,.58])box(rawBasket,x,.62,0,.09,.35,1.12,wood);
 for(const z of [-.5,.5])box(rawBasket,0,.62,z,1.12,.35,.09,wood);
+rawBasket.visible=false; // The blue pickup square replaces the old basket as the visible fish collection spot.
 fishingRipple=new THREE.Mesh(new THREE.TorusGeometry(.38,.035,7,28),new THREE.MeshBasicMaterial({color:0xc8faff,transparent:true,opacity:0,depthWrite:false}));
 fishingRipple.rotation.x=Math.PI/2;fishingRipple.position.copy(rodBobHome);fishingRipple.position.y=.02;scene.add(fishingRipple);
 let rodUpgradeAccent=null;
