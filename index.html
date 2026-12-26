@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="frostbound-build" content="2026.12.26.13">
+<meta name="frostbound-build" content="2026.12.26.14">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -89,9 +89,9 @@ button:hover{background:linear-gradient(135deg,#22a8c0,#176d98)}
 .objective-chip{position:absolute;top:88px;left:20px;max-width:310px;padding:10px 14px;border-radius:13px;background:rgba(13,55,78,.82);border:1px solid rgba(220,246,255,.3);color:#f3fbff;font-size:11px;line-height:1.4;box-shadow:0 8px 24px rgba(5,45,70,.16);backdrop-filter:blur(12px)}
 @media(max-width:700px){.objective-chip{top:72px;left:10px;max-width:200px;font-size:10px;padding:8px 10px}}
 #orderPanel{position:absolute;top:145px;left:20px;width:260px;padding:13px 15px;border-radius:16px;background:linear-gradient(145deg,rgba(8,48,69,.92),rgba(16,83,109,.9));border:1px solid rgba(211,246,255,.35);color:#f5fdff;box-shadow:0 12px 32px rgba(3,38,59,.2);backdrop-filter:blur(14px)}.order-head{display:flex;justify-content:space-between;gap:8px;color:#a6eaff;font-size:9px;font-weight:900;letter-spacing:1.5px}#orderText{display:block;margin-top:7px;font:800 18px 'Space Grotesk'}#stockText{display:block;margin-top:4px;color:#c0e3ee;font-size:10px}#queueCount{color:#ffda91}.stats{gap:16px}@media(max-width:760px){.top{left:9px;right:9px;top:9px;gap:7px}.stats{gap:7px;padding:8px}.stat small{font-size:8px}.stat span{font-size:13px}.brand{padding:8px 10px}.brand b{font-size:14px}.brand small{font-size:7px}#orderPanel{top:83px;left:9px;width:190px;padding:10px 11px}#orderText{font-size:14px}.objective-chip{top:177px;left:9px;max-width:190px}}
-.size-upgrade-button{display:none;position:fixed;z-index:25;min-width:190px;padding:12px 16px;border:2px solid rgba(255,255,255,.86);border-radius:14px;background:linear-gradient(135deg,#168fd0,#075eaa);color:#fff;font:900 12px 'DM Sans';letter-spacing:.7px;box-shadow:0 8px 0 rgba(5,65,112,.2),0 16px 34px rgba(5,67,112,.28);cursor:pointer;transform:translate(-50%,-50%);white-space:nowrap}
-.size-upgrade-button:hover{background:linear-gradient(135deg,#35b5ee,#0875ca);transform:translate(-50%,-53%)}
-.size-upgrade-button:disabled{opacity:.68;filter:saturate(.55);transform:translate(-50%,-50%)}
+.size-upgrade-button{display:none;position:fixed;z-index:25;left:50%;top:auto;bottom:112px;width:auto;min-width:0;max-width:210px;height:38px;margin:0;padding:8px 13px;border:2px solid rgba(255,255,255,.9);border-radius:12px;background:linear-gradient(135deg,#168fd0,#075eaa);color:#fff;font:800 10px 'DM Sans';letter-spacing:.55px;box-shadow:0 5px 18px rgba(5,67,112,.24);cursor:pointer;transform:translateX(-50%);white-space:nowrap;text-align:center}
+.size-upgrade-button:hover{background:linear-gradient(135deg,#35b5ee,#0875ca);transform:translateX(-50%)}
+.size-upgrade-button:disabled{opacity:.68;filter:saturate(.55);transform:translateX(-50%)}
 .worker-card{position:fixed;right:22px;bottom:92px;z-index:35;width:min(300px,calc(100vw - 28px));padding:17px;border:2px solid rgba(93,190,237,.65);border-radius:20px;background:linear-gradient(145deg,rgba(249,254,255,.98),rgba(219,243,252,.98));color:#123f57;box-shadow:0 20px 55px rgba(5,44,67,.35);backdrop-filter:blur(15px)}
 .worker-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .worker-card-head strong{display:block;font:900 15px 'Space Grotesk';letter-spacing:1px;color:#0c5f8d}
@@ -753,7 +753,7 @@ box(regionGate,0,3.05,0,3.2,1.1,.22,plankLight);
 const gateText=new THREE.Mesh(new THREE.PlaneGeometry(2.85,.78),new THREE.MeshBasicMaterial({map:makeSignTexture('NEXT REGION','SNOWY FOREST','#164d68','#ffe0a0'),toneMapped:false}));
 gateText.position.set(0,3.05,-.13);regionGate.add(gateText);
 // A small winter workshop where the player hires station workers.
-const workerHouse=new THREE.Group();workerHouse.position.set(-8.3,0,3.5);scene.add(workerHouse);
+const workerHouse=new THREE.Group();workerHouse.position.set(5.5,0,16.8);scene.add(workerHouse);
 box(workerHouse,0,.16,0,5.05,.28,4.45,darkWood);
 box(workerHouse,0,1.24,0,4.55,2.18,3.95,plank);
 const gableShape=new THREE.Shape();gableShape.moveTo(-2.28,0);gableShape.lineTo(0,1.48);gableShape.lineTo(2.28,0);gableShape.closePath();
@@ -790,10 +790,7 @@ function setUpgradeCard(){
  sizeUpgradeButton.textContent=label;
  sizeUpgradeButton.disabled=(best.key==='oven'?ovenLevel>=2:cutterSizeLevel>=1)||cash<cost;
  sizeUpgradeButton.style.display='block';
- const projected=best.object.position.clone().add(best.offset).project(camera);
- const sx=(projected.x*.5+.5)*innerWidth,sy=(-projected.y*.5+.5)*innerHeight;
- sizeUpgradeButton.style.left=Math.max(100,Math.min(innerWidth-100,sx))+'px';
- sizeUpgradeButton.style.top=Math.max(90,Math.min(innerHeight-100,sy))+'px';
+ sizeUpgradeButton.style.left='50%';sizeUpgradeButton.style.top='auto';sizeUpgradeButton.style.bottom='112px';
 }
 function updateWorkerCard(){
  const cookButton=document.querySelector('#hireCookWorker'),cutButton=document.querySelector('#hireCutWorker');
