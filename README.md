@@ -2,6 +2,8 @@
 
 **A stylised 3D winter business simulator built with Three.js.**
 
+The current build adds a moving customer queue, visible order and stock tracking, timed worker automation, a working conveyor, saved progress, a faceted mountain backdrop, shoreline ice crystals, steam effects, and animated lantern lighting.
+
 Start with one fishing rod beside a frozen river. Catch fish, prepare meals, serve a moving line of customers, and reinvest your earnings in equipment and automation.
 
 > **Project status:** Early playable prototype. Frozen River is the only fully playable region; later regions are still planned.
@@ -78,12 +80,13 @@ An internet connection is required because Three.js and web fonts are loaded fro
 ## Current features
 
 - Angled, isometric 3D camera and camera-relative movement.
-- Snowy riverside environment with pine trees, lanterns, crates, barrels, snowfall, textured boardwalk, and a glowing animated lagoon.
+- Snowy riverside environment with pine trees, lanterns, crates, barrels, snowfall, textured boardwalk, a glowing animated lagoon, a faceted mountain skyline, and translucent shoreline ice crystals.
 - Eight sculpted fish swim downstream, animate their tails and fins, and loop upstream.
 - One starter rod; the second rod appears only after the fishing upgrade is purchased.
 - Station-specific upgrade cards that appear beside the relevant station.
 - Fishing, cooking, cutting, and serving tasks with progress feedback.
 - Moving customers with a visible queue and order requirements.
+- Animated cooker steam, lantern flicker, and simple hired-worker arm animations.
 - Stock and order HUD.
 - Timed cooker and cutter worker automation.
 - Animated conveyor belt that automatically fulfils eligible customer orders.
