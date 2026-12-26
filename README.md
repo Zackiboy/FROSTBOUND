@@ -16,10 +16,10 @@ The project is a static browser game. No package installation or build step is n
 
 ## Gameplay loop
 
-1. **Fish at the pier.** Walk to the fishing spot and press `E`. Your character stands still holding the rod in both hands. Watch the float for a bite; the fish is reeled out of the water and placed in your hands.
+1. **Fish at the pier.** Walk to the fishing spot and press `E`. Your character stands still holding the rod in both hands. Watch the float for a bite; the fish is reeled out of the water and appears in the blue square beside the rod. Stand inside the square and press `E` to collect it.
 2. **Load the oven.** Walk to the cooker while carrying the fish and press `E`. The oven door opens and the fish is placed inside. A larger oven can hold more fish at once.
-3. **Cook the batch.** When the oven is loaded, press `E` at the cooker to operate the lever and ignite the furnace. Filling an upgraded oven to capacity starts cooking automatically.
-4. **Cut the fish.** Walk to the cutter. Press `E` while carrying cooked fish to slice it. When cooked stock is waiting on the tray, press `E` once to pick up a fish and again to cut it. A wide cutter can process two fish in one batch.
+3. **Cook the batch.** When the oven is loaded, press `E` at the cooker to operate the lever and ignite the furnace. Cooked fish appear in the orange square beside the oven; stand inside and press `E` to collect them. Filling an upgraded oven to capacity starts cooking automatically.
+4. **Cut the fish.** Carry cooked fish from the orange square to the cutter and press `E` to slice it. Finished meals appear in the green square beside the cutter; stand inside and press `E` to collect a plate. A wide cutter can process two fish in one batch.
 5. **Serve the meal.** Carry the finished plate to the serving counter and press `E`. The plate is placed for the customer; completed orders pay `$25` per portion.
 
 You must walk between the pier, oven, cutter, and serving counter yourself. Movement pauses while fishing or operating a machine. Every fourth order asks for two portions.
