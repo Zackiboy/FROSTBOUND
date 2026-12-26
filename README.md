@@ -1,6 +1,6 @@
 # FROSTBOUND
 
-**A low-poly 3D winter business simulator.**
+**A stylised 3D winter business simulator with an angled, isometric camera.**
 
 Start with a tiny riverside food business in a frozen wilderness. Catch fish, prepare food, serve customers, earn money, and reinvest in upgrades and automation.
 
@@ -29,7 +29,7 @@ The prototype includes these purchase options:
 | Cutter worker | $110 | Automatically processes cooked fish when you are not doing another task. |
 | Conveyor belt | $140 | Automatically sells prepared portions. |
 
-Workers are currently represented by automation in the game logic; visible animated worker characters have not been added yet.
+Worker characters now appear beside their stations when hired. Their processing is automated, with simple idle movement.
 
 ## Controls
 
@@ -77,7 +77,8 @@ Once GitHub Pages is enabled and the deployment succeeds, the site should be ava
 
 ### Implemented
 
-- Low-poly 3D snowy environment with a frozen river, trees, rocks, dock, and business stall.
+- Stylised snowy environment with a blue animated lagoon, layered pine trees, icy shoreline, broad timber boardwalk, detailed shopfront, and decorated work stations.
+- Sculpted fish models, a more detailed winter character, customer and hireable worker avatars.
 - Angled isometric camera and camera-relative character movement.
 - Fishing, cooking, cutting, and serving interactions.
 - Customer character, cash, order counter, and upgrade panel.
@@ -90,7 +91,7 @@ Once GitHub Pages is enabled and the deployment succeeds, the site should be ava
 - A fully playable Snowy Forest or other additional regions.
 - New products, resources, and business systems for later levels.
 - Character selection or character customisation.
-- Visible animated worker characters.
+- Advanced worker animations and detailed character customisation.
 - Saved progress or save/load settings.
 - A working gameplay effect for the better fishing rod upgrade.
 - Dedicated mobile or touch controls.
