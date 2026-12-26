@@ -495,9 +495,15 @@ function refreshCashPickupVisual(){
 }
 function collectPendingCash(){
  if(pendingCash<=0||!cashPickupVisual){toast('No customer payment is waiting here.');return false;}
- const amount=pendingCash,item=cashPickupVisual;
- pendingCash=0;cashPickupVisual=null;carriedCash=amount;
- carryItem(item,'cash');update();saveGame();
+ if(carriedStage&&carriedStage!=='cash'){toast('Carry one type at a time. Deposit your current stack first.');return false;}
+ const amount=pendingCash,item=cashPickupVisual;pendingCash=0;cashPickupVisual=null;
+ if(item&&item.parent)item.parent.remove(item);
+ if(carriedStage==='cash'){
+  carriedCash+=amount;
+  if(carriedItem&&carriedItem.parent)carriedItem.parent.remove(carriedItem);
+  carryItem(createCashBundle(carriedCash),'cash');
+ }else{carriedCash=amount;carryItem(item,'cash');}
+ update();saveGame();
  toast('Picked up $'+amount+'. Carry the cash to the serving counter and press E to bank it.');
  return true;
 }
@@ -876,10 +882,14 @@ function finishWork(){
   arrangeStockVisuals();toast(batch+' bigger meal'+(batch===1?'':'s')+' ready in the green square. Walk over to collect.');
  }
  else if(finished==='serve'){
-  if(activeServingMeal){scene.remove(activeServingMeal);activeServingMeal=null;}
-  if(servingFromCarry){servingFromCarry=false;deliverOrder(true);}
-  else if(queueReady()&&cut>=orderNeed())deliverOrder();
-  else toast('Prepare enough meals for the next customer first.');
+  if(servingFromCarry){
+   if(activeServingMeal){scene.remove(activeServingMeal);activeServingMeal=null;}
+   servingFromCarry=false;deliverOrder(true);
+  }else{
+   if(activeServingMeal){activeServingMeal.position.copy(counter.localToWorld(new THREE.Vector3(-.15,1.72,.05)));activeServingMeal.rotation.set(0,0,0);readyMealVisuals.push(activeServingMeal);activeServingMeal=null;arrangeStockVisuals();}
+   if(queueReady()&&cut>=orderNeed()&&readyMealVisuals.length>=orderNeed())deliverOrder();
+   else toast('Prepare enough meals for the next customer first.');
+  }
 }
  resetWorkVisuals();update();if(cookNow)startWork('cook');
 }
